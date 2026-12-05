@@ -15,7 +15,7 @@ const USAGE: &str = "usage:
   rtl-bench elaborate <design.variant>
   rtl-bench sdc <design.variant> --technology <name>
   rtl-bench table
-  rtl-bench package --version <x.y.z> --out <dir>";
+  rtl-bench package --version <version> --out <dir>  (x.y.z or x.y.z-<prerelease>)";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();

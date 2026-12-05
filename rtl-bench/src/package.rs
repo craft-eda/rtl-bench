@@ -29,14 +29,28 @@ const CONTENTS: [&str; 11] = [
     "rtl-bench",
 ];
 
+fn numeric_identifier(s: &str) -> bool {
+    !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) && (s.len() == 1 || !s.starts_with('0'))
+}
+
 pub fn valid_version(v: &str) -> bool {
-    let parts: Vec<&str> = v.split('.').collect();
-    parts.len() == 3
-        && parts.iter().all(|p| {
-            !p.is_empty()
-                && p.chars().all(|c| c.is_ascii_digit())
-                && (p.len() == 1 || !p.starts_with('0'))
+    let (core, prerelease) = v
+        .split_once('-')
+        .map_or((v, None), |(core, suffix)| (core, Some(suffix)));
+    let mut parts = core.split('.');
+    if !(0..3).all(|_| parts.next().is_some_and(numeric_identifier)) || parts.next().is_some() {
+        return false;
+    }
+
+    // A SemVer prerelease has dot-separated identifiers. A purely numeric
+    // identifier cannot have leading zeroes.
+    prerelease.map_or(true, |suffix| {
+        suffix.split('.').all(|part| {
+            !part.is_empty()
+                && part.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+                && (!part.bytes().all(|b| b.is_ascii_digit()) || numeric_identifier(part))
         })
+    })
 }
 
 fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
@@ -264,7 +278,9 @@ pub fn manifest(designs: &[Loaded], version: &str, commit: &str) -> Result<Strin
 /// Build `rtl-bench-v<version>.tar.gz` in `out`. The git tree must be clean.
 pub fn build(root: &Path, version: &str, out: &Path) -> Result<PathBuf, String> {
     if !valid_version(version) {
-        return Err(format!("`{version}` is not a version of the form x.y.z"));
+        return Err(format!(
+            "`{version}` is not a version of the form x.y.z or x.y.z-<prerelease>"
+        ));
     }
     let dirty = git(root, &["status", "--porcelain"])?;
     if !dirty.is_empty() {
@@ -395,11 +411,36 @@ source = "s"
     }
 
     #[test]
-    fn versions_are_x_y_z() {
-        for ok in ["0.1.0", "1.20.3"] {
+    fn versions_allow_an_optional_semver_prerelease() {
+        for ok in [
+            "0.1.0",
+            "1.20.3",
+            "0.2.0-rc1",
+            "1.0.0-rc.1",
+            "1.0.0-0",
+            "1.0.0-01a",
+        ] {
             assert!(valid_version(ok), "{ok}");
         }
-        for bad in ["1.0", "1.0.0.0", "v1.0.0", "1.a.0", "01.0.0", "1..0", ""] {
+        for bad in [
+            "",
+            "1.0",
+            "1.0.0.0",
+            "v1.0.0",
+            "1.a.0",
+            "01.0.0",
+            "1..0",
+            "1.0.0-",
+            "1.0.0-.rc",
+            "1.0.0-rc.",
+            "1.0.0-rc..1",
+            "1.0.0-rc.01",
+            "1.0.0-rc_1",
+            "1.0.0-rc/1",
+            "1.0.0-rc 1",
+            "1.0.0-β",
+            "1.0.0-rc+build",
+        ] {
             assert!(!valid_version(bad), "{bad}");
         }
     }
@@ -588,6 +629,30 @@ max_cycles = 100
         assert!(!manifest.contains("port"), "{manifest}");
         assert!(manifest.contains("period_ps"), "{manifest}");
         assert!(manifest.contains("asap7 = 1500.5"), "{manifest}");
+    }
+    #[test]
+    fn prerelease_version_survives_packaging() {
+        let repo = git_repo();
+        let out = tempfile::tempdir().unwrap();
+        let path = build(repo.path(), "0.2.0-rc1", out.path()).unwrap();
+        assert_eq!(path, out.path().join("rtl-bench-v0.2.0-rc1.tar.gz"));
+
+        let gz = flate2::read::GzDecoder::new(fs::File::open(path).unwrap());
+        let mut ar = tar::Archive::new(gz);
+        let mut files = BTreeMap::new();
+        for entry in ar.entries().unwrap() {
+            let mut entry = entry.unwrap();
+            let path = entry.path().unwrap().into_owned();
+            let rel = path.strip_prefix("rtl-bench-v0.2.0-rc1").unwrap();
+            if matches!(rel.to_str(), Some("VERSION" | "MANIFEST.toml")) {
+                let mut contents = String::new();
+                entry.read_to_string(&mut contents).unwrap();
+                files.insert(rel.to_owned(), contents);
+            }
+        }
+        assert_eq!(files[Path::new("VERSION")], "0.2.0-rc1\n");
+        let manifest: toml::Value = toml::from_str(&files[Path::new("MANIFEST.toml")]).unwrap();
+        assert_eq!(manifest["version"].as_str(), Some("0.2.0-rc1"));
     }
 
     #[test]

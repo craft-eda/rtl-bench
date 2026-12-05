@@ -129,7 +129,7 @@ With `sim.cocotb`, `rtl-bench sim` builds the model once with the cocotb makefil
 
 ## Package
 
-`rtl-bench package --version <x.y.z> --out <dir>` writes `rtl-bench-v<x.y.z>.tar.gz`. It runs `check` first and refuses a git tree that is not clean. The archive holds the tracked files of `designs/`, `docs/`, the tool sources (`rtl-bench/`, `Cargo.toml`, `Cargo.lock`, `flake.nix`, `flake.lock`) and the top-level documents, under the folder `rtl-bench-v<x.y.z>/`, plus:
+`rtl-bench package --version <version> --out <dir>` writes `rtl-bench-v<version>.tar.gz`. Versions are `x.y.z` with an optional SemVer prerelease suffix, for example `0.2.0-rc1`. Omit the leading `v`; build metadata (`+...`) is not supported. It runs `check` first and refuses a git tree that is not clean. The archive holds the tracked files of `designs/`, `docs/`, the tool sources (`rtl-bench/`, `Cargo.toml`, `Cargo.lock`, `flake.nix`, `flake.lock`) and the top-level documents, under the folder `rtl-bench-v<version>/`, plus:
 
 - `VERSION` and `SOURCE_COMMIT` (the git commit),
 - `MANIFEST.toml`: one `[[variant]]` per variant with `id`, `design`, `top`, `licence`, the synthesis file list, include directories, defines, parameters, `single_unit`, `slang_flags`, `frontend_flags`, macros, clocks (with the periods of `period_ps`), resets, constraints and workloads (paths relative to the package root), so a consumer needs no tool. A variant without a simulation view has no `sim` table.
