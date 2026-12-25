@@ -28,7 +28,7 @@ rel() { sed "s#^$g/gen-collateral/#src/generated/#; s#^\./#src/generated/#"; }
   rel < "$g"/chipyard.harness.TestHarness.GemminiRocketConfig.top.f
   grep -E '/(EICG_wrapper|GenericDigitalInIOCell|GenericDigitalOutIOCell|plusarg_reader)\.v$' "$g"/chipyard.harness.TestHarness.GemminiRocketConfig.bb.f | rel
   echo src/generated/chipyard.harness.TestHarness.GemminiRocketConfig.top.mems.v
-} > "$here/variants/rocket16x16/synth.f"
+} | awk '!seen[$0]++' > "$here/variants/rocket16x16/synth.f"   # top.f already names the black boxes of bb.f
 # simulation: what Chipyard's Verilator build reads (sim_files.common.f), then DRAMSim2
 {
   rel < "$g/sim_files.common.f"

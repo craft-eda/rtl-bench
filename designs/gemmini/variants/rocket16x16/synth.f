@@ -573,8 +573,4 @@ src/generated/TLBuffer_a28d64s5k1z3u.sv
 src/generated/StreamReaderCore.sv
 src/generated/TLFragmenter_BootAddrReg.sv
 src/generated/ClockCrossingReg_w43.sv
-src/generated/EICG_wrapper.v
-src/generated/GenericDigitalInIOCell.v
-src/generated/GenericDigitalOutIOCell.v
-src/generated/plusarg_reader.v
 src/generated/chipyard.harness.TestHarness.GemminiRocketConfig.top.mems.v
