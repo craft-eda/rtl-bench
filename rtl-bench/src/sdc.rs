@@ -86,6 +86,7 @@ mod tests {
         let text = format!(
             r#"
 [design]
+category = "core"
 id = "d"
 name = "D"
 description = "d"

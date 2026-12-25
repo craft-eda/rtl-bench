@@ -2,6 +2,7 @@
 id = "gemmini"
 name = "Gemmini"
 description = "Systolic-array matrix accelerator (16x16 int8 mesh) with a Rocket core in the Chipyard SoC, as Chisel generates it."
+category = "accelerator"
 
 [source]
 repository = "https://github.com/ucb-bar/chipyard"

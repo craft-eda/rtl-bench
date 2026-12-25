@@ -2,6 +2,7 @@
 id = "bsg-manycore"
 name = "BSG Manycore"
 description = "Tiled manycore of RV32IMAF vanilla cores on a 2D mesh with half-ruche links and cache banks on the north and south edges."
+category = "system"
 
 [source]
 repository = "https://github.com/bespoke-silicon-group/bsg_manycore"

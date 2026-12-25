@@ -2,6 +2,7 @@
 id = "microwatt"
 name = "Microwatt"
 description = "Open 64-bit OpenPOWER ISA 3.0 processor core with caches, FPU, MMU and Wishbone bus, in VHDL-2008."
+category = "core"
 
 [source]
 repository = "https://github.com/antonblanchard/microwatt"

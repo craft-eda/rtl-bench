@@ -2,6 +2,7 @@
 id = "vortex"
 name = "Vortex"
 description = "Open RISC-V GPGPU with SIMT warps, caches and a kernel management unit, in SystemVerilog."
+category = "accelerator"
 
 [source]
 repository = "https://github.com/vortexgpgpu/vortex"

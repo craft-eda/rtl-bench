@@ -2,6 +2,7 @@
 id = "blackparrot"
 name = "BlackParrot"
 description = "Linux-capable RISC-V multicore with a coherent cache system, in SystemVerilog."
+category = "core"
 
 [source]
 repository = "https://github.com/black-parrot/black-parrot"

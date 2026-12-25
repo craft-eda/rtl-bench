@@ -2,6 +2,7 @@
 id = "saturn"
 name = "Saturn"
 description = "RISC-V Vector (RVV 1.0) unit with a 256-bit VLEN and a 128-bit datapath, attached to a Rocket core in the Chipyard SoC, as Chisel generates it."
+category = "accelerator"
 
 [source]
 repository = "https://github.com/ucb-bar/chipyard"

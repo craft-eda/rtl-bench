@@ -2,6 +2,7 @@
 id = "occamy"
 name = "Occamy"
 description = "Many-core RISC-V system of ETH Zurich: a CVA6 host, Snitch clusters in quadrants, an AXI network and HBM2E ports, as its generator writes it."
+category = "system"
 
 # The generator is Occamy's own (util/occamygen and the Makefile of target/sim) at the commit below, run by
 # recipe/generate.sh. Every dependency is at the revision of Bender.lock, not at the one that Bender.yml

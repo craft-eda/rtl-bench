@@ -2,6 +2,7 @@
 id = "ita"
 name = "ITA"
 description = "Integer transformer-attention accelerator."
+category = "accelerator"
 
 # The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
 # the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.

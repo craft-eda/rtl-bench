@@ -2,6 +2,7 @@
 id = "boom"
 name = "SonicBOOM"
 description = "Out-of-order RISC-V core (SmallBoom) in the Chipyard SoC, as Chisel generates it."
+category = "core"
 
 [source]
 repository = "https://github.com/ucb-bar/chipyard"

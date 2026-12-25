@@ -403,6 +403,7 @@ pub fn build(root: &Path, version: &str, out: &Path) -> Result<PathBuf, String> 
 mod tests {
     const NO_SIM: &str = r#"
 [design]
+category = "core"
 id = "demo"
 name = "Demo"
 description = "d"
@@ -584,6 +585,7 @@ source = "s"
 
     const DEMO: &str = r#"
 [design]
+category = "core"
 id = "demo"
 name = "Demo"
 description = "d"

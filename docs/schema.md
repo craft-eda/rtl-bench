@@ -7,6 +7,7 @@ One file per design. Paths are relative to the design directory. Unknown keys ar
 id = "blackparrot"                       # directory name, lower case
 name = "BlackParrot"
 description = "Linux-capable RISC-V multicore."
+category = "core"                        # core | system | accelerator | interface: the table of README.md
 
 [source]
 repository = "https://github.com/black-parrot/black-parrot"

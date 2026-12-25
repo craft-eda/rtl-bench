@@ -2,6 +2,7 @@
 id = "taxi"
 name = "Taxi"
 description = "AXI, AXI-Stream, Ethernet, PCIe and NIC cores in SystemVerilog with interfaces; here the 10GBASE-R PCS and the 1G Ethernet example core of a KC705."
+category = "interface"
 
 # Two licences, read from the files: the library (rtl/, tb/) is CERN-OHL-S-2.0; the SystemVerilog interfaces
 # (taxi_axis_if, taxi_axil_if), two stream helpers (taxi_axis_null_src, taxi_axis_tie) and the example design

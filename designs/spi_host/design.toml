@@ -2,6 +2,7 @@
 id = "spi_host"
 name = "SPI Host"
 description = "SPI host controller of the OpenTitan peripherals, as maintained by the PULP platform."
+category = "interface"
 
 # The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
 # the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.

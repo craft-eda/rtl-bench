@@ -2,6 +2,7 @@
 id = "pulp_c910"
 name = "PULP C910"
 description = "AXI-wrapped 64-bit T-Head C910 RISC-V core."
+category = "core"
 
 # The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
 # the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.

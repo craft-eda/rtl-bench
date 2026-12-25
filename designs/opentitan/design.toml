@@ -2,6 +2,7 @@
 id = "opentitan"
 name = "OpenTitan Earl Grey"
 description = "Open-source silicon root of trust: the Earl Grey chip with an Ibex core, crypto accelerators and security peripherals."
+category = "system"
 
 [source]
 repository = "https://github.com/lowRISC/opentitan"

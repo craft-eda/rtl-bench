@@ -2,6 +2,7 @@
 id = "caliptra"
 name = "Caliptra"
 description = "Open-source silicon root of trust: a VeeR EL2 core with SHA, HMAC, ECC, AES, key vaults and the Adams Bridge ML-DSA and ML-KEM accelerator."
+category = "system"
 
 [source]
 repository = "https://github.com/chipsalliance/caliptra-rtl"

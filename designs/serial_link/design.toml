@@ -2,6 +2,7 @@
 id = "serial_link"
 name = "Serial Link"
 description = "Chip-to-chip serial-link controller."
+category = "interface"
 
 # The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
 # the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.

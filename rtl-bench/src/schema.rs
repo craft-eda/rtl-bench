@@ -21,6 +21,35 @@ pub struct Design {
     pub id: String,
     pub name: String,
     pub description: String,
+    pub category: Category,
+}
+
+/// The group of a design in the tables of README.md.
+#[derive(Debug, Deserialize, PartialEq, Clone, Copy)]
+#[serde(rename_all = "lowercase")]
+pub enum Category {
+    Core,
+    System,
+    Accelerator,
+    Interface,
+}
+
+impl Category {
+    pub const ALL: [Category; 4] = [
+        Category::Core,
+        Category::System,
+        Category::Accelerator,
+        Category::Interface,
+    ];
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Category::Core => "Processor cores",
+            Category::System => "Systems and many-core clusters",
+            Category::Accelerator => "Accelerators and arithmetic units",
+            Category::Interface => "Interfaces",
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, PartialEq, Clone, Copy)]
@@ -115,6 +144,15 @@ impl Language {
             Language::Verilog2005 => "verilog-2005",
             Language::Vhdl2008 => "vhdl-2008",
             Language::Vhdl1993 => "vhdl-1993",
+        }
+    }
+
+    /// The name as a reader knows it.
+    pub fn title(self) -> &'static str {
+        match self {
+            Language::Sv2017 => "SystemVerilog",
+            Language::Verilog2005 => "Verilog",
+            Language::Vhdl2008 | Language::Vhdl1993 => "VHDL",
         }
     }
 }
@@ -385,7 +423,7 @@ mod tests {
 
     #[test]
     fn unknown_key_is_an_error() {
-        let text = "[design]\nid = \"a\"\nname = \"A\"\ndescription = \"d\"\nextra = 1\n";
+        let text = "[design]\nid = \"a\"\nname = \"A\"\ndescription = \"d\"\ncategory = \"core\"\nextra = 1\n";
         let err = toml::from_str::<DesignFile>(text).unwrap_err().to_string();
         assert!(err.contains("unknown field `extra`"), "{err}");
     }

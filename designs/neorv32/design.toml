@@ -2,6 +2,7 @@
 id = "neorv32"
 name = "NEORV32"
 description = "Open 32-bit RISC-V (RV32I/IMAC) microcontroller-class processor SoC with caches, peripherals and Wishbone/XBUS, in VHDL-2008."
+category = "system"
 
 [source]
 repository = "https://github.com/stnolting/neorv32"

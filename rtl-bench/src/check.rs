@@ -853,6 +853,7 @@ mod tests {
 
     const GOOD: &str = r#"
 [design]
+category = "core"
 id = "demo"
 name = "Demo"
 description = "d"

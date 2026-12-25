@@ -2,6 +2,7 @@
 id = "wally"
 name = "CORE-V Wally"
 description = "Configurable five-stage RISC-V core with caches, MMU and standard peripherals, in SystemVerilog."
+category = "core"
 
 [source]
 repository = "https://github.com/openhwfoundation/cvw"
