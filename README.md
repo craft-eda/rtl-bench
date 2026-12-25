@@ -21,6 +21,7 @@ The release is a tarball. Tools pin it by hash.
 | BSG Manycore | pod_1x1 | [bespoke-silicon-group/bsg_manycore](https://github.com/bespoke-silicon-group/bsg_manycore) at `aa62185eca76` | SHL-0.51 AND BSD-3-Clause AND MIT | vendored |
 | Caliptra | core | [chipsalliance/caliptra-rtl](https://github.com/chipsalliance/caliptra-rtl) at `49370266d12c` | Apache-2.0 AND BSD-2-Clause AND Unlicense | vendored |
 | CV32E40P | default | [pulp-platform/cv32e40p](https://github.com/pulp-platform/cv32e40p) at `e1891cd1f760` | SHL-0.51 AND Apache-2.0 | vendored |
+| CVA6 | default | [pulp-platform/cva6](https://github.com/pulp-platform/cva6) at `4c02b24fe7c0` | SHL-0.51 AND BSD-3-Clause AND Apache-2.0 AND Apache-2.0 WITH SHL-2.0 AND Apache-2.0 WITH SHL-2.1 | vendored |
 | CVFPU | fp32_fma | [pulp-platform/cvfpu](https://github.com/pulp-platform/cvfpu) at `841b19b9fc01` | Apache-2.0 AND SHL-0.51 | vendored |
 | CVFPU | full | [pulp-platform/cvfpu](https://github.com/pulp-platform/cvfpu) at `841b19b9fc01` | Apache-2.0 AND SHL-0.51 | vendored |
 | Gemmini | rocket16x16 | [ucb-bar/chipyard](https://github.com/ucb-bar/chipyard) at `157dd69e49b9` | BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause | vendored |

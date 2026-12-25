@@ -1,0 +1,93 @@
+[design]
+id = "cva6"
+name = "CVA6"
+description = "64-bit application-class RISC-V core (RV64GC, Linux-capable)."
+
+# The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
+# the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.
+[source]
+repository = "https://github.com/pulp-platform/cva6"
+commit = "4c02b24fe7c04690f626776a92274da24f80d1da"
+mode = "vendored"
+licence = "SHL-0.51 AND BSD-3-Clause AND Apache-2.0 AND Apache-2.0 WITH SHL-2.0 AND Apache-2.0 WITH SHL-2.1"
+licence_files = [
+  "src/main/LICENSE",
+  "src/main/LICENSE.Berkeley",
+  "src/main/LICENSE.SiFive",
+  "src/main/vendor/pulp-platform/fpga-support/LICENSE",
+  "licences/SHL-2.0.txt",
+  "licences/SHL-2.1.txt",
+  "licences/Apache-2.0.txt",
+  "licences/SHL-0.51.txt",
+]
+
+# The package: wrappers (src/variants), stubs (src/support), constraints (constraints/), Slang options and file lists.
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/eda-benchmarks"
+commit = "03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["licences/Apache-2.0.txt", "licences/SHL-0.51.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/axi"
+commit = "9251564ed67e3e71adf46dbeba62ef4435d2524c"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/axi/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/common_cells"
+commit = "1281545696eb3fcba50ec5b4275993476a3c710e"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = ["src/dependencies/common_cells/LICENSE", "licences/Apache-2.0.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cvfpu"
+commit = "e5aa6a01b5bbe1675c3aa8872e1203413ded83d1"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["src/dependencies/fpnew/LICENSE.apache", "src/dependencies/fpnew/LICENSE.solderpad", "src/dependencies/fpnew/vendor/openc910/LICENSE", "src/dependencies/fpnew/vendor/opene906/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/fpu_div_sqrt_mvp"
+commit = "86e1f558b3c95e91577c41b2fc452c86b04e85ac"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/fpu_div_sqrt_mvp/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/openhwgroup/cv-hpdcache"
+commit = "04de80896981527c34fbbd35d7b1ef787a082d7c"
+licence = "Apache-2.0 WITH SHL-2.1"
+licence_files = ["src/main/core/cache_subsystem/hpdcache/LICENSE", "licences/Apache-2.0.txt"]
+
+[[variant]]
+id = "default"
+description = "64-bit application-class RISC-V core."
+
+[variant.synth]
+top = "cva6"
+language = "sv-2017"
+files = "variants/default/synth.f"
+include_dirs = [
+  "src/dependencies/axi/include",
+  "src/dependencies/common_cells/include",
+  "src/main/common/local/util",
+  "src/main/core/cache_subsystem/hpdcache/rtl/include",
+  "src/main/core/include",
+]
+defines = { TARGET_CV64A6_IMAFDC_SV39 = "", TARGET_FLIST = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", SYNTHESIS = "" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+# Memories kept as macros: the stub of the package declares them as black boxes (there is no behavioural model).
+macros = [
+  { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 1000 }
+source = "`create_clock` of constraints/default.asap7.sdc, the SDC of the package for ASAP7."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/default.asap7.sdc"]
