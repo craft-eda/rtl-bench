@@ -132,7 +132,7 @@ With `sim.cocotb`, `rtl-bench sim` builds the model once with the cocotb makefil
 `rtl-bench package --version <x.y.z> --out <dir>` writes `rtl-bench-v<x.y.z>.tar.gz`. It runs `check` first and refuses a git tree that is not clean. The archive holds the tracked files of `designs/`, `docs/`, the tool sources (`rtl-bench/`, `Cargo.toml`, `Cargo.lock`, `flake.nix`, `flake.lock`) and the top-level documents, under the folder `rtl-bench-v<x.y.z>/`, plus:
 
 - `VERSION` and `SOURCE_COMMIT` (the git commit),
-- `MANIFEST.toml`: one `[[variant]]` per variant with `id`, `design`, `top`, `licence`, the synthesis file list, include directories, defines, parameters, `single_unit`, `slang_flags`, `frontend_flags`, macros, clocks, resets, constraints and workloads (paths relative to the package root), so a consumer needs no tool. A variant without a simulation view has no `sim` table.
+- `MANIFEST.toml`: one `[[variant]]` per variant with `id`, `design`, `top`, `licence`, the synthesis file list, include directories, defines, parameters, `single_unit`, `slang_flags`, `frontend_flags`, macros, clocks (with the periods of `period_ps`), resets, constraints and workloads (paths relative to the package root), so a consumer needs no tool. A variant without a simulation view has no `sim` table.
 
 The bytes depend only on the commit and the version: entries are sorted by path, owner and group are 0, the time of every entry is the commit time, and gzip has no name and no time. A push of a tag `v*` builds the package in CI and attaches it to a GitHub release.
 

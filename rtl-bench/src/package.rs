@@ -134,6 +134,9 @@ struct ClockEntry {
     name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     port: Option<String>,
+    /// Technology to period in picoseconds, as in design.toml; empty when none is published.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    period_ps: BTreeMap<String, f64>,
 }
 
 #[derive(Serialize)]
@@ -211,6 +214,7 @@ fn variant_entry(l: &Loaded, v: &Variant) -> VariantEntry {
             .map(|c| ClockEntry {
                 name: c.name.clone(),
                 port: c.port.clone(),
+                period_ps: c.period_ps.clone(),
             })
             .collect(),
         resets: v.constraints.resets.clone(),
@@ -343,6 +347,8 @@ language = "sv-2017"
 files = "v/synth.f"
 [[variant.clock]]
 name = "clk"
+period_ps = { asap7 = 1500.5 }
+source = "s"
 [variant.constraints]
 "#;
 
@@ -580,6 +586,8 @@ max_cycles = 100
         assert!(!manifest.contains("[[variant.workloads]]"), "{manifest}");
         assert!(manifest.contains("name = \"clk\""), "{manifest}");
         assert!(!manifest.contains("port"), "{manifest}");
+        assert!(manifest.contains("period_ps"), "{manifest}");
+        assert!(manifest.contains("asap7 = 1500.5"), "{manifest}");
     }
 
     #[test]
