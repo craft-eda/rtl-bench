@@ -1,0 +1,290 @@
+[design]
+id = "snitch_cluster"
+name = "Snitch Cluster"
+description = "Cluster of small RISC-V cores with a DMA core and a shared L1, in four configurations."
+
+# The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
+# the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.
+[source]
+repository = "https://github.com/pulp-platform/snitch_cluster"
+commit = "3334a6ae5c0e0c1553c809c17dcfe5e4108da644"
+mode = "vendored"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = [
+  "src/main/LICENSE",
+  "licences/SHL-0.51.txt",
+  "licences/Apache-2.0.txt",
+]
+
+# The package: wrappers (src/variants), stubs (src/support), constraints (constraints/), Slang options and file lists.
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/eda-benchmarks"
+commit = "03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["licences/Apache-2.0.txt", "licences/SHL-0.51.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/apb"
+commit = "c36e398b5e9b02f3a5fb1511be02764c94e1c413"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/apb/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/colluca/axi"
+commit = "0d337aa3cb51d34f149e3666ab574f6ccda193ea"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/axi/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/axi_stream"
+commit = "54891ff40455ca94a37641b9da4604647878cc07"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/axi_stream/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cluster_icache"
+commit = "f878cdd1a48c4a2fcc9d6dcad5c8de41c10e1ebd"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/cluster_icache/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/common_cells"
+commit = "03d98106aa19952a10360d2230def85144a0008b"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = ["src/dependencies/common_cells/LICENSE", "licences/Apache-2.0.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cvfpu"
+commit = "46cb33a4ce6b04b83ec38ebd288dd58a031a6390"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["src/dependencies/fpnew/LICENSE.apache", "src/dependencies/fpnew/LICENSE.solderpad", "src/dependencies/fpnew/vendor/openc910/LICENSE", "src/dependencies/fpnew/vendor/opene906/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/fpu_div_sqrt_mvp"
+commit = "86e1f558b3c95e91577c41b2fc452c86b04e85ac"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/fpu_div_sqrt_mvp/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/idma"
+commit = "83260ebc146e848b4a13356db01414fc81c7a188"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/idma/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/obi"
+commit = "ddeced68bf1d180750171384eed809628eb890c7"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/obi/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/register_interface"
+commit = "f04dc815b72e32ae483b2abafcb87a8f4b6c37e7"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/register_interface/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/riscv-dbg"
+commit = "358f90110220adf7a083f8b65d157e836d706236"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = ["src/dependencies/riscv-dbg/LICENSE", "src/dependencies/riscv-dbg/LICENSE.SiFive"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/scm"
+commit = "1976c7efb4979271eee2abe262fde0f9a20e2557"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/scm/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/tech_cells_generic"
+commit = "3a3de73632a06826b1bd9c65a0a2e92b32016845"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/tech_cells_generic/LICENSE"]
+
+[[variant]]
+id = "minimal"
+description = "Minimal cluster with one compute and one DMA core."
+
+[variant.synth]
+top = "snitch_cluster_wrapper"
+language = "sv-2017"
+files = "variants/minimal/synth.f"
+include_dirs = [
+  "src/dependencies/apb/include",
+  "src/dependencies/axi/include",
+  "src/dependencies/axi_stream/include",
+  "src/dependencies/common_cells/include",
+  "src/dependencies/idma/src/include",
+  "src/dependencies/idma/target/rtl/include",
+  "src/dependencies/idma/test",
+  "src/dependencies/obi/include",
+  "src/dependencies/register_interface/include",
+  "src/main/hw/dca_interface/include",
+  "src/main/hw/mem_interface/include",
+  "src/main/hw/reqrsp_interface/include",
+  "src/main/hw/snitch/include",
+  "src/main/hw/snitch_fp_ss/include",
+  "src/main/hw/snitch_ssr/include",
+  "src/main/hw/tcdm_interface/include",
+]
+defines = { TARGET_FLIST = "", TARGET_RTL = "", TARGET_SCM_USE_FPGA_SCM = "", TARGET_SNITCH_CLUSTER = "", TARGET_SNITCH_CLUSTER_WRAPPER = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", SNITCH_ENABLE_PERF = "", SYNTHESIS = "" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+# The options of the package for its synthesis frontend (`yosys-slang.args`); Slang itself does not have them.
+frontend_flags = ["--unroll-limit=100000"]
+# Memories kept as macros: the stub of the package declares them as black boxes (there is no behavioural model).
+macros = [
+  { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 1000 }
+source = "`create_clock` of constraints/minimal.asap7.sdc, the SDC of the package for ASAP7."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/minimal.asap7.sdc"]
+
+[[variant]]
+id = "default"
+description = "Default cluster with eight compute and one DMA core."
+
+[variant.synth]
+top = "snitch_cluster_default_synth"
+language = "sv-2017"
+files = "variants/default/synth.f"
+include_dirs = [
+  "src/dependencies/apb/include",
+  "src/dependencies/axi/include",
+  "src/dependencies/axi_stream/include",
+  "src/dependencies/common_cells/include",
+  "src/dependencies/idma/src/include",
+  "src/dependencies/idma/target/rtl/include",
+  "src/dependencies/idma/test",
+  "src/dependencies/obi/include",
+  "src/dependencies/register_interface/include",
+  "src/main/hw/dca_interface/include",
+  "src/main/hw/mem_interface/include",
+  "src/main/hw/reqrsp_interface/include",
+  "src/main/hw/snitch/include",
+  "src/main/hw/snitch_fp_ss/include",
+  "src/main/hw/snitch_ssr/include",
+  "src/main/hw/tcdm_interface/include",
+]
+defines = { TARGET_FLIST = "", TARGET_RTL = "", TARGET_SCM_USE_FPGA_SCM = "", TARGET_SNITCH_CLUSTER = "", TARGET_SNITCH_CLUSTER_WRAPPER = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", SNITCH_ENABLE_PERF = "", SYNTHESIS = "" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+# The options of the package for its synthesis frontend (`yosys-slang.args`); Slang itself does not have them.
+frontend_flags = ["--unroll-limit=100000"]
+# Memories kept as macros: the stub of the package declares them as black boxes (there is no behavioural model).
+macros = [
+  { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 2000 }
+source = "`create_clock` of constraints/default.asap7.sdc, the SDC of the package for ASAP7."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/default.asap7.sdc"]
+
+[[variant]]
+id = "default_latch"
+description = "Default cluster using latch-based core register files."
+
+[variant.synth]
+top = "snitch_cluster_default_synth"
+language = "sv-2017"
+files = "variants/default_latch/synth.f"
+include_dirs = [
+  "src/dependencies/apb/include",
+  "src/dependencies/axi/include",
+  "src/dependencies/axi_stream/include",
+  "src/dependencies/common_cells/include",
+  "src/dependencies/idma/src/include",
+  "src/dependencies/idma/target/rtl/include",
+  "src/dependencies/idma/test",
+  "src/dependencies/obi/include",
+  "src/dependencies/register_interface/include",
+  "src/main/hw/dca_interface/include",
+  "src/main/hw/mem_interface/include",
+  "src/main/hw/reqrsp_interface/include",
+  "src/main/hw/snitch/include",
+  "src/main/hw/snitch_fp_ss/include",
+  "src/main/hw/snitch_ssr/include",
+  "src/main/hw/tcdm_interface/include",
+]
+defines = { TARGET_FLIST = "", TARGET_RTL = "", TARGET_SNITCH_CLUSTER = "", TARGET_SNITCH_CLUSTER_WRAPPER = "", TARGET_SNITCH_REGFILE_LATCH = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", SNITCH_ENABLE_PERF = "", SYNTHESIS = "" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+# The options of the package for its synthesis frontend (`yosys-slang.args`); Slang itself does not have them.
+frontend_flags = ["--unroll-limit=100000"]
+# Memories kept as macros: the stub of the package declares them as black boxes (there is no behavioural model).
+macros = [
+  { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 2000 }
+source = "`create_clock` of constraints/default_latch.asap7.sdc, the SDC of the package for ASAP7."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/default_latch.asap7.sdc"]
+
+[[variant]]
+id = "occamy"
+description = "Occamy-scale aggregate of 48 default clusters."
+
+[variant.synth]
+top = "snitch_cluster_occamy_synth"
+language = "sv-2017"
+files = "variants/occamy/synth.f"
+include_dirs = [
+  "src/dependencies/apb/include",
+  "src/dependencies/axi/include",
+  "src/dependencies/axi_stream/include",
+  "src/dependencies/common_cells/include",
+  "src/dependencies/idma/src/include",
+  "src/dependencies/idma/target/rtl/include",
+  "src/dependencies/idma/test",
+  "src/dependencies/obi/include",
+  "src/dependencies/register_interface/include",
+  "src/main/hw/dca_interface/include",
+  "src/main/hw/mem_interface/include",
+  "src/main/hw/reqrsp_interface/include",
+  "src/main/hw/snitch/include",
+  "src/main/hw/snitch_fp_ss/include",
+  "src/main/hw/snitch_ssr/include",
+  "src/main/hw/tcdm_interface/include",
+]
+defines = { TARGET_FLIST = "", TARGET_RTL = "", TARGET_SCM_USE_FPGA_SCM = "", TARGET_SNITCH_CLUSTER = "", TARGET_SNITCH_CLUSTER_WRAPPER = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", SNITCH_ENABLE_PERF = "", SYNTHESIS = "" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+# The options of the package for its synthesis frontend (`yosys-slang.args`); Slang itself does not have them.
+frontend_flags = ["--unroll-limit=100000"]
+# Memories kept as macros: the stub of the package declares them as black boxes (there is no behavioural model).
+macros = [
+  { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 2000 }
+source = "`create_clock` of constraints/occamy.asap7.sdc, the SDC of the package for ASAP7. The package lists the period of this variant as TBD; the value of the SDC is provisional."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/occamy.asap7.sdc"]

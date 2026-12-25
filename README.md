@@ -39,6 +39,10 @@ The release is a tarball. Tools pin it by hash.
 | RedMulE | default | [pulp-platform/redmule](https://github.com/pulp-platform/redmule) at `4c7bdf3c4648` | SHL-0.51 AND Apache-2.0 | vendored |
 | Saturn | rocketv256d128 | [ucb-bar/chipyard](https://github.com/ucb-bar/chipyard) at `157dd69e49b9` | BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause | vendored |
 | Serial Link | default | [pulp-platform/serial_link](https://github.com/pulp-platform/serial_link) at `164d327b6ebe` | SHL-0.51 AND Apache-2.0 | vendored |
+| Snitch Cluster | minimal | [pulp-platform/snitch_cluster](https://github.com/pulp-platform/snitch_cluster) at `3334a6ae5c0e` | Apache-2.0 AND SHL-0.51 | vendored |
+| Snitch Cluster | default | [pulp-platform/snitch_cluster](https://github.com/pulp-platform/snitch_cluster) at `3334a6ae5c0e` | Apache-2.0 AND SHL-0.51 | vendored |
+| Snitch Cluster | default_latch | [pulp-platform/snitch_cluster](https://github.com/pulp-platform/snitch_cluster) at `3334a6ae5c0e` | Apache-2.0 AND SHL-0.51 | vendored |
+| Snitch Cluster | occamy | [pulp-platform/snitch_cluster](https://github.com/pulp-platform/snitch_cluster) at `3334a6ae5c0e` | Apache-2.0 AND SHL-0.51 | vendored |
 | SPI Host | default | [pulp-platform/opentitan_peripherals](https://github.com/pulp-platform/opentitan_peripherals) at `cd3153de2783` | Apache-2.0 AND SHL-0.51 | vendored |
 | Taxi | eth_phy_10g | [fpganinja/taxi](https://github.com/fpganinja/taxi) at `cc70b270b910` | CERN-OHL-S-2.0 AND MIT | vendored |
 | Taxi | kc705_gmii | [fpganinja/taxi](https://github.com/fpganinja/taxi) at `cc70b270b910` | CERN-OHL-S-2.0 AND MIT | vendored |
