@@ -44,7 +44,7 @@ pub fn valid_version(v: &str) -> bool {
 
     // A SemVer prerelease has dot-separated identifiers. A purely numeric
     // identifier cannot have leading zeroes.
-    prerelease.map_or(true, |suffix| {
+    prerelease.is_none_or(|suffix| {
         suffix.split('.').all(|part| {
             !part.is_empty()
                 && part.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
