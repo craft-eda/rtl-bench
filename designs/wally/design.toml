@@ -41,6 +41,13 @@ top = "wallypipelinedcorewrapper"
 language = "sv-2017"
 files = "variants/rv64gc/synth.f"
 include_dirs = ["src/config/shared", "src/config/rv64gc"]
+# The memories of the core: the generic behavioural models of src/generic/mem (flop arrays). A process replaces them by
+# SRAM macros (USE_SRAM selects the macro in the same files); the module names are those the core instantiates.
+macros = [
+  { module = "ram1p1rwe", model = "src/src/generic/mem/ram1p1rwe.sv" },
+  { module = "ram1p1rwbe", model = "src/src/generic/mem/ram1p1rwbe.sv" },
+  { module = "ram2p1r1wbe", model = "src/src/generic/mem/ram2p1r1wbe.sv" },
+]
 
 # No period: the figure that upstream publishes is for a commercial process, so it is a reference record
 # and not a period of an open PDK.
