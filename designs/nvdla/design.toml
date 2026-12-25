@@ -1,0 +1,86 @@
+[design]
+id = "nvdla"
+name = "NVDLA"
+description = "NVIDIA deep-learning accelerator in the nv_small_256_full configuration."
+
+# The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
+# the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.
+[source]
+repository = "https://github.com/nvdla/hw"
+commit = "1a65f1f5b48268accaa47c95f95c2601918be095"
+mode = "vendored"
+licence = "LicenseRef-NVDLA-1.0 AND Apache-2.0"
+licence_files = [
+  "src/main/LICENSE",
+  "licences/Apache-2.0.txt",
+]
+
+# The package: wrappers (src/variants), stubs (src/support), constraints (constraints/), Slang options and file lists.
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/eda-benchmarks"
+commit = "03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2"
+licence = "Apache-2.0"
+licence_files = ["licences/Apache-2.0.txt"]
+
+[[variant]]
+id = "top"
+description = "NVIDIA deep-learning accelerator (`nv_small_256_full`)."
+
+[variant.synth]
+top = "NV_nvdla"
+language = "sv-2017"
+files = "variants/top/synth.f"
+include_dirs = [
+  "src/main/outdir/nv_small_256_full/spec/manual",
+  "src/main/outdir/nv_small_256_full/vmod/fifos",
+  "src/main/outdir/nv_small_256_full/vmod/include",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/apb2csb",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/bdma",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/cacc",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/car",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/cbuf",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/cdma",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/cdp",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/cfgrom",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/cmac",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/csb_master",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/csc",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/glb",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/nocif",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/pdp",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/retiming",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/rubik",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/sdp",
+  "src/main/outdir/nv_small_256_full/vmod/nvdla/top",
+  "src/main/outdir/nv_small_256_full/vmod/rams/model",
+  "src/main/outdir/nv_small_256_full/vmod/rams/synth",
+  "src/main/outdir/nv_small_256_full/vmod/vlibs",
+]
+defines = { TARGET_FLIST = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", SYNTHESIS = "", NO_PLI_OR_EMU = "true", NO_PLI = "true", DESIGNWARE_NOEXIST = "true" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+# Some files of the generated RTL have no timescale and others do; the Yosys plug-in gives every file 1ns/1ps.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on", "--timescale=1ns/1ps"]
+# The options of the package for its synthesis frontend (`yosys-slang.args`); Slang itself does not have them.
+frontend_flags = ["--unroll-limit=100000"]
+# RAM models kept as macros: the package replaces the vendor RAM models by black boxes (one file for each module in the file list).
+macros = [
+  { module = "RAMDP_*", model = "src/main/outdir/nv_small_256_full/vmod/rams/model/RAMDP_128X11_GL_M2_E2.v" },
+  { module = "RAMPDP_*", model = "src/main/outdir/nv_small_256_full/vmod/rams/model/RAMPDP_128X18_GL_M2_D2.v" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "dla_core_clk"
+period_ps = { asap7 = 1000 }
+source = "`create_clock` of constraints/top.asap7.sdc, the SDC of the package for ASAP7."
+
+[[variant.clock]]
+name = "dla_csb_clk"
+port = "dla_csb_clk"
+period_ps = { asap7 = 1000 }
+source = "`create_clock` of constraints/top.asap7.sdc, the SDC of the package for ASAP7."
+
+[variant.constraints]
+resets = ["dla_reset_rstn", "direct_reset_"]
+sdc = ["constraints/top.asap7.sdc"]

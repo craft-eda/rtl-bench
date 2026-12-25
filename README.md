@@ -30,6 +30,7 @@ The release is a tarball. Tools pin it by hash.
 | Microwatt | core | [antonblanchard/microwatt](https://github.com/antonblanchard/microwatt) at `f341bed306a9` | CC-BY-4.0 | vendored |
 | NaxRiscv | rv64 | [SpinalHDL/NaxRiscv](https://github.com/SpinalHDL/NaxRiscv) at `9f452d50560d` | MIT AND BSD-3-Clause AND Apache-2.0 | vendored |
 | NEORV32 | default | [stnolting/neorv32](https://github.com/stnolting/neorv32) at `cae866608c89` | BSD-3-Clause | vendored |
+| NVDLA | top | [nvdla/hw](https://github.com/nvdla/hw) at `1a65f1f5b482` | LicenseRef-NVDLA-1.0 AND Apache-2.0 | vendored |
 | Occamy | full | [pulp-platform/occamy](https://github.com/pulp-platform/occamy) at `d5d0d8320bb6` | SHL-0.51 AND Apache-2.0 AND Apache-2.0 WITH SHL-2.0 AND LGPL-2.1-or-later | vendored |
 | Occamy | q2c2 | [pulp-platform/occamy](https://github.com/pulp-platform/occamy) at `d5d0d8320bb6` | SHL-0.51 AND Apache-2.0 AND Apache-2.0 WITH SHL-2.0 AND LGPL-2.1-or-later | vendored |
 | OpenTitan Earl Grey | earlgrey | [lowRISC/opentitan](https://github.com/lowRISC/opentitan) at `96c62c527b18` | Apache-2.0 AND SHL-0.51 | vendored |
