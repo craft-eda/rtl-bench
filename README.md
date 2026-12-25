@@ -20,6 +20,7 @@ The release is a tarball. Tools pin it by hash.
 | BSG Manycore | pod_1x1_4x2y | [bespoke-silicon-group/bsg_manycore](https://github.com/bespoke-silicon-group/bsg_manycore) at `aa62185eca76` | SHL-0.51 AND BSD-3-Clause AND MIT | vendored |
 | BSG Manycore | pod_1x1 | [bespoke-silicon-group/bsg_manycore](https://github.com/bespoke-silicon-group/bsg_manycore) at `aa62185eca76` | SHL-0.51 AND BSD-3-Clause AND MIT | vendored |
 | Caliptra | core | [chipsalliance/caliptra-rtl](https://github.com/chipsalliance/caliptra-rtl) at `49370266d12c` | Apache-2.0 AND BSD-2-Clause AND Unlicense | vendored |
+| CV32E40P | default | [pulp-platform/cv32e40p](https://github.com/pulp-platform/cv32e40p) at `e1891cd1f760` | SHL-0.51 AND Apache-2.0 | vendored |
 | Gemmini | rocket16x16 | [ucb-bar/chipyard](https://github.com/ucb-bar/chipyard) at `157dd69e49b9` | BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause | vendored |
 | Ibex | minimal | [lowRISC/ibex](https://github.com/lowRISC/ibex) at `c6edaa4060b1` | Apache-2.0 | vendored |
 | Ibex | full | [lowRISC/ibex](https://github.com/lowRISC/ibex) at `c6edaa4060b1` | Apache-2.0 | vendored |
