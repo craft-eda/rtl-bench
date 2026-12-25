@@ -111,6 +111,10 @@ macros = [
   { module = "rob_debug_inst_mem_0_ext", model = "src/generated/chipyard.harness.TestHarness.SmallBoomV3Config.top.mems.v" },
   { module = "l2_tlb_ram_0_ext", model = "src/generated/chipyard.harness.TestHarness.SmallBoomV3Config.top.mems.v" },
   { module = "mem_ext", model = "src/generated/chipyard.harness.TestHarness.SmallBoomV3Config.top.mems.v" },
+  # The pad cells of the chip top: models of chipyard's generated files with a pad and an enable, no state. A process
+  # replaces them by its pad cells (extern_modules.sv lists them as external modules).
+  { module = "GenericDigitalInIOCell", model = "src/generated/GenericDigitalInIOCell.v" },
+  { module = "GenericDigitalOutIOCell", model = "src/generated/GenericDigitalOutIOCell.v" },
 ]
 
 # No period and no I/O delays. ChipTop has the clock inputs clock_uncore (the SoC and the core), jtag_TCK and
