@@ -63,6 +63,10 @@ include_dirs = [
 # -Wno-index-oob: bsg_mesh_router_decoder_dor.sv reads from_p[RN] and from_p[RS] of a 7 bit vector in a ruche router;
 # slang reports the read of a bit out of range as an error, Verilog reads x and the branch is not taken.
 slang_flags = ["-Wno-index-oob"]
+# SYNTHESIS is set by every synthesis tool. With it, basejump_stl bsg_defines.sv:97-111 defines BSG_VIVADO_SYNTH_FAILS as a
+# name that is not a macro body (a syntax error where it is used) unless one of DC, CDS_TOOL_DEFINE, SURELOG or YOSYS is
+# defined. YOSYS is the one of an open flow.
+defines = { SYNTHESIS = "1", YOSYS = "1" }
 # The memories of BaseJump STL that the array instantiates (icache and dmem, vcache data, tag and stat memories, FIFO
 # memories). Each wrapper instantiates its behavioural model (the _synth module); the memory generator of a process
 # replaces the wrapper (upstream: syn/README.md, syn/v), which this repository does not do.
@@ -109,6 +113,7 @@ verilator_flags = [
   "-CFLAGS", "-DBASEJUMP_STL_DIR=${DESIGN_DIR}/src/basejump_stl",
 ]
 dut = "spmd_testbench.testbench.fi1.DUT"
+undefine = ["SYNTHESIS", "YOSYS"]   # the simulation is not a synthesis run
 # machines/Makefile.verilator ... software/mk/Makefile.verilog: BSG_SIM_OPTS (+nbf_file, +num_finish,
 # +vanilla_trace_en, +coverage_en; +max_cycle per workload).
 args = ["+nbf_file={image}", "+num_finish=1", "+vanilla_trace_en=0", "+coverage_en=0"]
@@ -251,6 +256,10 @@ include_dirs = [
 # -Wno-index-oob: bsg_mesh_router_decoder_dor.sv reads from_p[RN] and from_p[RS] of a 7 bit vector in a ruche router;
 # slang reports the read of a bit out of range as an error, Verilog reads x and the branch is not taken.
 slang_flags = ["-Wno-index-oob"]
+# SYNTHESIS is set by every synthesis tool. With it, basejump_stl bsg_defines.sv:97-111 defines BSG_VIVADO_SYNTH_FAILS as a
+# name that is not a macro body (a syntax error where it is used) unless one of DC, CDS_TOOL_DEFINE, SURELOG or YOSYS is
+# defined. YOSYS is the one of an open flow.
+defines = { SYNTHESIS = "1", YOSYS = "1" }
 # The memories of BaseJump STL that the array instantiates (icache and dmem, vcache data, tag and stat memories, FIFO
 # memories). Each wrapper instantiates its behavioural model (the _synth module); the memory generator of a process
 # replaces the wrapper (upstream: syn/README.md, syn/v), which this repository does not do.
@@ -297,6 +306,7 @@ verilator_flags = [
   "-CFLAGS", "-DBASEJUMP_STL_DIR=${DESIGN_DIR}/src/basejump_stl",
 ]
 dut = "spmd_testbench.testbench.fi1.DUT"
+undefine = ["SYNTHESIS", "YOSYS"]   # the simulation is not a synthesis run
 # machines/Makefile.verilator ... software/mk/Makefile.verilog: BSG_SIM_OPTS (+nbf_file, +num_finish,
 # +vanilla_trace_en, +coverage_en; +max_cycle per workload).
 args = ["+nbf_file={image}", "+num_finish=1", "+vanilla_trace_en=0", "+coverage_en=0"]
