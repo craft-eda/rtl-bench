@@ -1,0 +1,151 @@
+[design]
+id = "redmule"
+name = "RedMulE"
+description = "Reduced-precision matrix-multiplication accelerator."
+
+# The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
+# the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.
+[source]
+repository = "https://github.com/pulp-platform/redmule"
+commit = "4c7bdf3c46483780c6f2e18f833be2ea664af36c"
+mode = "vendored"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = [
+  "src/main/LICENSE_HW",
+  "licences/Apache-2.0.txt",
+  "licences/SHL-0.51.txt",
+]
+
+# The package: wrappers (src/variants), stubs (src/support), constraints (constraints/), Slang options and file lists.
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/eda-benchmarks"
+commit = "03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["licences/Apache-2.0.txt", "licences/SHL-0.51.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/apb"
+commit = "77ddf073f194d44b9119949d2421be59789e69ae"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/apb/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/axi"
+commit = "2f395b176bee1c769c80f060a4345fda965bb04b"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/axi/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cluster_interconnect"
+commit = "1284def6c0b7f7e9355eb093d00883ad9dead1b7"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/cluster_interconnect/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/common_cells"
+commit = "1281545696eb3fcba50ec5b4275993476a3c710e"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = ["src/dependencies/common_cells/LICENSE", "licences/Apache-2.0.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cv32e40p"
+commit = "1a93f340e9dadb9f7c8c471f27a40932c8b1c62e"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/cv32e40p/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cv32e40x"
+commit = "baba1eeb3b845306c45be714f677ff786753f136"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/cv32e40x/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cvfpu"
+commit = "a8e0cba6dd50f357ece73c2c955d96efc3c6c315"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["src/dependencies/fpnew/LICENSE.apache", "src/dependencies/fpnew/LICENSE.solderpad"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/hci"
+commit = "a8d8132b7f7839fd55f92df65cdc3e361ea80a6b"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/hci/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/hwpe-ctrl"
+commit = "a52dc9cd2a5a8bb68fbf7e445bf51ac5e2e3cade"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/hwpe-ctrl/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/hwpe-stream"
+commit = "05cb8303693065812e9d6bfe10976220fb455666"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/hwpe-stream/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/ibex"
+commit = "b18f7ef178ed07f5085051f96042c670a919fd5c"
+licence = "Apache-2.0"
+licence_files = ["src/dependencies/ibex/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/redundancy_cells"
+commit = "c37bdb47339bf70e8323de8df14ea8bbeafb6583"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = ["src/dependencies/redundancy_cells/LICENSE.md", "licences/Apache-2.0.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/register_interface"
+commit = "146501d80052b61475cdc333d3aab4cd769fd5dc"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/register_interface/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/tech_cells_generic"
+commit = "3a3de73632a06826b1bd9c65a0a2e92b32016845"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/tech_cells_generic/LICENSE"]
+
+[[variant]]
+id = "default"
+description = "Reduced-precision matrix-multiplication accelerator."
+
+[variant.synth]
+top = "redmule_synth"
+language = "sv-2017"
+files = "variants/default/synth.f"
+include_dirs = [
+  "src/dependencies/hci/rtl/common",
+  "src/dependencies/apb/include",
+  "src/dependencies/axi/include",
+  "src/dependencies/cluster_interconnect/rtl/low_latency_interco",
+  "src/dependencies/cluster_interconnect/rtl/peripheral_interco",
+  "src/dependencies/common_cells/include",
+  "src/dependencies/cv32e40p/bhv",
+  "src/dependencies/cv32e40p/rtl/include",
+  "src/dependencies/cv32e40x/sva",
+  "src/dependencies/hci/rtl/common",
+  "src/dependencies/hwpe-ctrl/rtl",
+  "src/dependencies/hwpe-ctrl/rtl/include",
+  "src/dependencies/hwpe-stream/rtl",
+  "src/dependencies/ibex/rtl",
+  "src/dependencies/ibex/vendor/lowrisc_ip/ip/prim/rtl",
+  "src/dependencies/redundancy_cells/rtl/ODRG_unit",
+  "src/dependencies/redundancy_cells/rtl/pulpissimo_tcls",
+  "src/dependencies/register_interface/include",
+]
+defines = { TARGET_FLIST = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", SYNTHESIS = "" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 1500 }
+source = "`create_clock` of constraints/default.asap7.sdc, the SDC of the package for ASAP7."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/default.asap7.sdc"]
