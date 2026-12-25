@@ -39,6 +39,7 @@ vhdl_library = "work"                    # optional: VHDL library name for synth
 ghdl_flags = []                          # further GHDL options of `rtl-bench elaborate`, with the reason in a comment
 parameters = { }                         # top-level parameter overrides
 # Memories kept as macros: the module name pattern and the file with the behavioural model that simulation uses
+# (`*` and `?` match as in a shell; `name$*` is the module `name` with every set of parameters)
 # (or, when there is none, the file that declares the module as a black box).
 macros = [{ module = "bsg_mem_1rw_sync_mask_write_bit*", model = "src/basejump_stl/bsg_mem/bsg_mem_1rw_sync_mask_write_bit.sv" }]
 
@@ -147,7 +148,7 @@ With `sim.cocotb`, `rtl-bench sim` builds the model once with the cocotb makefil
 `rtl-bench package --version <version> --out <dir>` writes `rtl-bench-v<version>.tar.gz`. Versions are `x.y.z` with an optional SemVer prerelease suffix, for example `0.2.0-rc1`. Omit the leading `v`; build metadata (`+...`) is not supported. It runs `check` first and refuses a git tree that is not clean. The archive holds the tracked files of `designs/`, `docs/`, the tool sources (`rtl-bench/`, `Cargo.toml`, `Cargo.lock`, `flake.nix`, `flake.lock`) and the top-level documents, under the folder `rtl-bench-v<version>/`, plus:
 
 - `VERSION` and `SOURCE_COMMIT` (the git commit),
-- `MANIFEST.toml`: one `[[variant]]` per variant with `id`, `design`, `top`, `licence`, the synthesis file list, include directories, defines, parameters, `single_unit`, `slang_flags`, `frontend_flags`, macros, clocks (with the periods of `period_ps`), resets, constraints (`constraints`: the sdc files; `tcl_variables`: name, optional value and source of each Tcl variable; `constraint_defects`: file, optional line and reason) and workloads (paths relative to the package root), so a consumer needs no tool. A variant without a simulation view has no `sim` table.
+- `MANIFEST.toml`: one `[[variant]]` per variant with `id`, `design`, `top`, `licence`, the synthesis file list, include directories, defines, parameters, `single_unit`, `slang_flags`, `frontend_flags`, macros, clocks (with the periods of `period_ps` and the frequencies and processes of `reference`), resets, constraints (`constraints`: the sdc files; `tcl_variables`: name, optional value and source of each Tcl variable; `constraint_defects`: file, optional line and reason) and workloads (paths relative to the package root), so a consumer needs no tool. A variant without a simulation view has no `sim` table.
 
 The bytes depend only on the commit and the version: entries are sorted by path, owner and group are 0, the time of every entry is the commit time, and gzip has no name and no time. A push of a tag `v*` builds the package in CI and attaches it to a GitHub release.
 

@@ -172,6 +172,15 @@ struct ClockEntry {
     /// Technology to period in picoseconds, as in design.toml; empty when none is published.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     period_ps: BTreeMap<String, f64>,
+    /// The published frequencies; the sources are in design.toml.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    reference: Vec<ReferenceEntry>,
+}
+
+#[derive(Serialize)]
+struct ReferenceEntry {
+    frequency_mhz: f64,
+    process: String,
 }
 
 #[derive(Serialize)]
@@ -250,6 +259,14 @@ fn variant_entry(l: &Loaded, v: &Variant) -> VariantEntry {
                 name: c.name.clone(),
                 port: c.port.clone(),
                 period_ps: c.period_ps.clone(),
+                reference: c
+                    .reference
+                    .iter()
+                    .map(|r| ReferenceEntry {
+                        frequency_mhz: r.frequency_mhz,
+                        process: r.process.clone(),
+                    })
+                    .collect(),
             })
             .collect(),
         resets: v.constraints.resets.clone(),
@@ -405,6 +422,10 @@ files = "v/synth.f"
 [[variant.clock]]
 name = "clk"
 period_ps = { asap7 = 1500.5 }
+source = "s"
+[[variant.clock.reference]]
+frequency_mhz = 920
+process = "28 nm"
 source = "s"
 [variant.constraints]
 "#;
@@ -669,6 +690,10 @@ max_cycles = 100
         assert!(manifest.contains("name = \"clk\""), "{manifest}");
         assert!(!manifest.contains("port"), "{manifest}");
         assert!(manifest.contains("period_ps"), "{manifest}");
+        let m: toml::Value = toml::from_str(&manifest).unwrap();
+        let r = &m["variant"][0]["clocks"][0]["reference"][0];
+        assert_eq!(r["frequency_mhz"].as_float(), Some(920.0), "{manifest}");
+        assert_eq!(r["process"].as_str(), Some("28 nm"));
         assert!(manifest.contains("asap7 = 1500.5"), "{manifest}");
         assert!(!manifest.contains("tcl_variables"), "{manifest}");
         assert!(!manifest.contains("constraint_defects"), "{manifest}");
