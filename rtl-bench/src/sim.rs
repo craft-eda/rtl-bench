@@ -24,10 +24,10 @@ fn jobs() -> String {
 fn newest(dir: &Path, v: &Variant, files: &[String]) -> Result<SystemTime, String> {
     let mut paths: Vec<PathBuf> = files.iter().map(|f| dir.join(f)).collect();
     paths.push(dir.join("design.toml"));
-    for l in [&v.synth.files, &v.sim.files] {
+    for l in [&v.synth.files, &v.sim().files] {
         paths.push(dir.join(l));
     }
-    for list in v.sim.vhdl_libraries.values() {
+    for list in v.sim().vhdl_libraries.values() {
         paths.push(dir.join(list));
         for f in read_list(dir, list)? {
             paths.push(dir.join(f));
@@ -53,8 +53,8 @@ pub fn sim_defines(v: &Variant) -> Vec<(&String, &String)> {
     v.synth
         .defines
         .iter()
-        .filter(|(k, _)| !v.sim.undefine.contains(k))
-        .chain(&v.sim.defines)
+        .filter(|(k, _)| !v.sim().undefine.contains(k))
+        .chain(&v.sim().defines)
         .collect()
 }
 
@@ -85,7 +85,7 @@ pub fn expand_env(s: &str, design_dir: &Path) -> Result<String, String> {
 
 /// The Verilator program of a variant: its `sim.verilator` with the environment expanded, else `verilator`.
 pub fn verilator_program(v: &Variant, design_dir: &Path) -> Result<String, String> {
-    match &v.sim.verilator {
+    match &v.sim().verilator {
         Some(p) => expand_env(p, design_dir),
         None => Ok("verilator".to_string()),
     }
@@ -107,12 +107,12 @@ pub fn source_arg(design_dir: &Path, file: &str) -> String {
 
 /// Build the simulation view with Verilator or GHDL. Returns the path of the executable.
 pub fn build(root: &Path, l: &Loaded, v: &Variant, full_id: &str) -> Result<PathBuf, String> {
-    if v.sim.simulator == "ghdl" {
+    if v.sim().simulator == "ghdl" {
         return build_ghdl(root, l, v, full_id);
     }
     let files = sim_files(&l.dir, v)?;
     let mdir = root.join("build").join(full_id);
-    let exe = mdir.join(format!("V{}", v.sim.top));
+    let exe = mdir.join(format!("V{}", v.sim().top));
     if let (Ok(built), Ok(inputs)) = (
         fs::metadata(&exe).and_then(|m| m.modified()),
         newest(&l.dir, v, &files),
@@ -123,7 +123,7 @@ pub fn build(root: &Path, l: &Loaded, v: &Variant, full_id: &str) -> Result<Path
     }
     fs::create_dir_all(&mdir).map_err(|e| format!("{}: {e}", mdir.display()))?;
     // A design with its own C++ main (--exe in the flags) is built with --cc --build.
-    let own_main = v.sim.verilator_flags.iter().any(|f| f == "--exe");
+    let own_main = v.sim().verilator_flags.iter().any(|f| f == "--exe");
     let mut cmd = Command::new(verilator_program(v, &l.dir)?);
     cmd.current_dir(&l.dir)
         .args(if own_main {
@@ -140,7 +140,12 @@ pub fn build(root: &Path, l: &Loaded, v: &Variant, full_id: &str) -> Result<Path
                 "1364-2005"
             },
         ])
-        .args(["--top-module", &v.sim.top, "-o", &format!("V{}", v.sim.top)])
+        .args([
+            "--top-module",
+            &v.sim().top,
+            "-o",
+            &format!("V{}", v.sim().top),
+        ])
         .arg("-Mdir")
         .arg(&mdir)
         .args([
@@ -151,7 +156,7 @@ pub fn build(root: &Path, l: &Loaded, v: &Variant, full_id: &str) -> Result<Path
             "--MAKEFLAGS",
             "OPT_GLOBAL=-O2",
         ]);
-    for d in v.synth.include_dirs.iter().chain(&v.sim.include_dirs) {
+    for d in v.synth.include_dirs.iter().chain(&v.sim().include_dirs) {
         cmd.arg(format!("-I{d}"));
     }
     for (k, val) in sim_defines(v) {
@@ -161,10 +166,10 @@ pub fn build(root: &Path, l: &Loaded, v: &Variant, full_id: &str) -> Result<Path
             format!("+define+{k}={val}")
         });
     }
-    for (k, val) in &v.sim.parameters {
+    for (k, val) in &v.sim().parameters {
         cmd.arg(format!("-G{k}={val}"));
     }
-    for f in &v.sim.verilator_flags {
+    for f in &v.sim().verilator_flags {
         cmd.arg(expand_env(f, &l.dir)?);
     }
     for f in &files {
@@ -194,14 +199,14 @@ fn build_ghdl(root: &Path, l: &Loaded, v: &Variant, full_id: &str) -> Result<Pat
         .ghdl_std()
         .ok_or("simulator = \"ghdl\" requires a VHDL language")?;
     let lib = v
-        .sim
+        .sim()
         .vhdl_library
         .as_deref()
         .or(v.synth.vhdl_library.as_deref())
         .unwrap_or("work");
     let files = sim_files(&l.dir, v)?;
     let mdir = root.join("build").join(full_id);
-    let exe = mdir.join(&v.sim.top);
+    let exe = mdir.join(&v.sim().top);
     if let (Ok(built), Ok(inputs)) = (
         fs::metadata(&exe).and_then(|m| m.modified()),
         newest(&l.dir, v, &files),
@@ -235,13 +240,13 @@ fn build_ghdl(root: &Path, l: &Loaded, v: &Variant, full_id: &str) -> Result<Pat
     let t = Instant::now();
 
     // Extra VHDL libraries (for example unisim) analyzed first.
-    for (ext_lib, list_path) in &v.sim.vhdl_libraries {
+    for (ext_lib, list_path) in &v.sim().vhdl_libraries {
         let lib_files = read_list(&l.dir, list_path)?;
         let mut cmd = Command::new("ghdl");
         cmd.current_dir(&l.dir)
             .args(["-a", &format!("--std={std}"), &format!("--work={ext_lib}")])
             .arg(format!("--workdir={}", mdir.display()));
-        for flag in &v.sim.ghdl_flags {
+        for flag in &v.sim().ghdl_flags {
             cmd.arg(expand_env(flag, &l.dir)?);
         }
         cmd.args(&lib_files);
@@ -263,7 +268,7 @@ fn build_ghdl(root: &Path, l: &Loaded, v: &Variant, full_id: &str) -> Result<Pat
         let obj = mdir.join(format!("{i}_{stem}.o"));
         let mut cc = Command::new("cc");
         cc.current_dir(&l.dir).args(["-O2", "-Wall", "-c"]);
-        for inc in v.synth.include_dirs.iter().chain(&v.sim.include_dirs) {
+        for inc in v.synth.include_dirs.iter().chain(&v.sim().include_dirs) {
             cc.arg(format!("-I{inc}"));
         }
         cc.arg(cf).arg("-o").arg(&obj);
@@ -283,7 +288,7 @@ fn build_ghdl(root: &Path, l: &Loaded, v: &Variant, full_id: &str) -> Result<Pat
         .args(["-a", &format!("--std={std}"), &format!("--work={lib}")])
         .arg(format!("--workdir={}", mdir.display()))
         .arg(format!("-P{}", mdir.display()));
-    for flag in &v.sim.ghdl_flags {
+    for flag in &v.sim().ghdl_flags {
         analyze.arg(expand_env(flag, &l.dir)?);
     }
     analyze.args(&vhdl_files);
@@ -300,13 +305,13 @@ fn build_ghdl(root: &Path, l: &Loaded, v: &Variant, full_id: &str) -> Result<Pat
         .args(["-e", &format!("--std={std}"), &format!("--work={lib}")])
         .arg(format!("--workdir={}", mdir.display()))
         .arg(format!("-P{}", mdir.display()));
-    for flag in &v.sim.ghdl_flags {
+    for flag in &v.sim().ghdl_flags {
         elab.arg(expand_env(flag, &l.dir)?);
     }
     for obj in &obj_files {
         elab.arg(format!("-Wl,{}", obj.display()));
     }
-    elab.arg("-o").arg(&exe).arg(&v.sim.top);
+    elab.arg("-o").arg(&exe).arg(&v.sim().top);
     let status = elab
         .status()
         .map_err(|e| format!("cannot run ghdl -e: {e}"))?;
@@ -465,7 +470,7 @@ pub fn cocotb_makefile(
             "1364-2005".into()
         },
     ];
-    for d in v.synth.include_dirs.iter().chain(&v.sim.include_dirs) {
+    for d in v.synth.include_dirs.iter().chain(&v.sim().include_dirs) {
         compile.push(format!("-I{}", design_dir.join(d).display()));
     }
     for (k, val) in sim_defines(v) {
@@ -475,10 +480,10 @@ pub fn cocotb_makefile(
             format!("+define+{k}={val}")
         });
     }
-    for (k, val) in &v.sim.parameters {
+    for (k, val) in &v.sim().parameters {
         compile.push(format!("-G{k}={val}"));
     }
-    for f in &v.sim.verilator_flags {
+    for f in &v.sim().verilator_flags {
         compile.push(expand_env(f, design_dir)?);
     }
     let mut sources = Vec::new();
@@ -494,7 +499,7 @@ pub fn cocotb_makefile(
         "# Generated by `rtl-bench sim`: the cocotb makefiles with the build of the variant.\n",
     );
     m += "SIM = verilator\nTOPLEVEL_LANG = verilog\n";
-    m += &format!("COCOTB_TOPLEVEL = {}\n", v.sim.top);
+    m += &format!("COCOTB_TOPLEVEL = {}\n", v.sim().top);
     m += &format!("COCOTB_TEST_MODULES = {}\n", c.module);
     m += &format!("COCOTB_HDL_TIMEUNIT = {unit}\nCOCOTB_HDL_TIMEPRECISION = {precision}\n");
     m += &format!("SIM_BUILD = {}\n", sim_build.display());
@@ -508,7 +513,7 @@ pub fn cocotb_makefile(
             .join(" ")
     );
     m += &format!("BUILD_ARGS = -j {jobs} OPT_FAST=-O2 OPT_SLOW=-O1 OPT_GLOBAL=-O2\n");
-    if v.sim.verilator.is_some() {
+    if v.sim().verilator.is_some() {
         let prog = verilator_program(v, design_dir)?;
         let bin = Path::new(&prog)
             .parent()
@@ -717,13 +722,16 @@ fn run_logged(
 pub fn run_workload(root: &Path, full_id: &str, workload: &str) -> Result<Outcome, String> {
     let (l, vi) = find_variant(root, full_id)?;
     let v = &l.file.variant[vi];
+    if v.sim.is_none() {
+        return Err(format!("{full_id} has no simulation view"));
+    }
     let w: &Workload = v
-        .sim
+        .sim()
         .workload
         .iter()
         .find(|w| w.id == workload)
         .ok_or_else(|| {
-            let ids: Vec<&str> = v.sim.workload.iter().map(|w| w.id.as_str()).collect();
+            let ids: Vec<&str> = v.sim().workload.iter().map(|w| w.id.as_str()).collect();
             format!(
                 "{full_id} has no workload `{workload}` (has: {})",
                 ids.join(", ")
@@ -732,7 +740,7 @@ pub fn run_workload(root: &Path, full_id: &str, workload: &str) -> Result<Outcom
     if matches!(w.pass, Pass::Signature { .. }) {
         return Err("this kind of pass check is not implemented yet".into());
     }
-    if let Some(c) = &v.sim.cocotb {
+    if let Some(c) = &v.sim().cocotb {
         return run_cocotb(root, &l, v, full_id, w, c);
     }
     let exe = build(root, &l, v, full_id)?;
@@ -757,7 +765,7 @@ pub fn run_workload(root: &Path, full_id: &str, workload: &str) -> Result<Outcom
             &l.dir,
         )
     };
-    for step in &v.sim.prepare {
+    for step in &v.sim().prepare {
         let words: Vec<String> = step.iter().map(|a| subst(a)).collect::<Result<_, _>>()?;
         let (prog, rest) = words.split_first().ok_or("prepare: an empty command")?;
         let status = Command::new(prog)
@@ -769,22 +777,22 @@ pub fn run_workload(root: &Path, full_id: &str, workload: &str) -> Result<Outcom
             return Err(format!("prepare: `{}` failed ({status})", words.join(" ")));
         }
     }
-    if v.sim.simulator == "ghdl" {
-        for (k, val) in &v.sim.parameters {
+    if v.sim().simulator == "ghdl" {
+        for (k, val) in &v.sim().parameters {
             cmd.arg(format!("-g{k}={}", subst(val)?));
         }
     }
-    for a in v.sim.args.iter().chain(&w.args) {
+    for a in v.sim().args.iter().chain(&w.args) {
         cmd.arg(subst(a)?);
     }
-    for (k, d) in &v.sim.env_dirs {
+    for (k, d) in &v.sim().env_dirs {
         cmd.env(k, l.dir.join(d));
     }
-    if !v.sim.path.is_empty() {
+    if !v.sim().path.is_empty() {
         let mut paths: Vec<PathBuf> = std::env::var_os("PATH")
             .map(|p| std::env::split_paths(&p).collect())
             .unwrap_or_default();
-        paths.extend(v.sim.path.iter().map(|p| l.dir.join(p)));
+        paths.extend(v.sim().path.iter().map(|p| l.dir.join(p)));
         cmd.env(
             "PATH",
             std::env::join_paths(paths).map_err(|e| format!("PATH: {e}"))?,
@@ -814,15 +822,15 @@ pub fn run_workload(root: &Path, full_id: &str, workload: &str) -> Result<Outcom
             w.timeout_s.unwrap_or(0)
         ))
     } else {
-        let uart = match &v.sim.uart_file {
+        let uart = match &v.sim().uart_file {
             Some(f) => fs::read_to_string(run_dir.join(f)).unwrap_or_default(),
             None => String::new(),
         };
         check_pass(&w.pass, status.code(), &output, &uart)
     };
     let mut summary = format!("{full_id} {}: run time {seconds:.2} s", w.id);
-    if let (Ok(()), Some(p), Some(max)) = (&result, &v.sim.cycles_pattern, w.max_cycles) {
-        let text = match &v.sim.cycles_file {
+    if let (Ok(()), Some(p), Some(max)) = (&result, &v.sim().cycles_pattern, w.max_cycles) {
+        let text = match &v.sim().cycles_file {
             Some(f) => {
                 fs::read_to_string(run_dir.join(f)).map_err(|e| format!("cycles_file {f}: {e}"))
             }
@@ -1154,7 +1162,7 @@ mod tests {
             "parameters = { DATA_W = \"64\" }\ndefines = { X = \"\" }\nverilator_flags = [\"-Wno-fatal\"]\n\
              [sim.cocotb]\ndir = \"tb\"\nmodule = \"test_t\"\ntimescale = \"1ns/1ps\"\n",
         );
-        let c = v.sim.cocotb.as_ref().unwrap();
+        let c = v.sim().cocotb.as_ref().unwrap();
         let m = cocotb_makefile(
             &v,
             c,

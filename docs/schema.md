@@ -33,17 +33,19 @@ files = "variants/unicore/synth.f"       # one path per line (blank lines and # 
 include_dirs = ["src/bp_common/src/include"]
 defines = { BP_CFG = "e_bp_unicore_cfg" }
 slang_flags = []                         # further slang options of `rtl-bench elaborate`, with the reason in a comment
+frontend_flags = []                      # options of a synthesis frontend that slang does not have (what to ignore, loop unroll limits), as its driver writes them; `rtl-bench elaborate` does not pass them
 single_unit = false                      # true: one compilation unit for slang, so listed include files apply to the files after them
 vhdl_library = "work"                    # optional: VHDL library name for synthesis files (default: work)
 ghdl_flags = []                          # further GHDL options of `rtl-bench elaborate`, with the reason in a comment
 parameters = { }                         # top-level parameter overrides
-# Memories kept as macros: the module name pattern and the behavioural model that simulation uses.
+# Memories kept as macros: the module name pattern and the file with the behavioural model that simulation uses
+# (or, when there is none, the file that declares the module as a black box).
 macros = [{ module = "bsg_mem_1rw_sync_mask_write_bit*", model = "src/basejump_stl/bsg_mem/bsg_mem_1rw_sync_mask_write_bit.sv" }]
 
 [[variant.clock]]
 name = "core_clk"
-port = "clk_i"
-period_ps = { asap7 = 1000, sky130 = 10000 }   # optional; keys: asap7, sky130, gf180mcu, ihp-sg13g2, freepdk45 (docs/constraints.md)
+port = "clk_i"                           # optional: without it the clock is virtual (a block without a clock input)
+period_ps = { asap7 = 1000, sky130 = 10000 }   # optional, picoseconds (decimals allowed); keys: asap7, sky130, gf180mcu, ihp-sg13g2, freepdk45 (docs/constraints.md)
 source = "docs/constraints.md, rule 2: the 1 GHz figure of the upstream paper for these PDKs, page 3"
 
 [[variant.clock.reference]]               # optional: a frequency published for any process
@@ -59,6 +61,7 @@ resets = ["reset_i"]                     # no input delay on resets
 false_paths = [{ from = "reset_i" }]
 sdc = []                                 # upstream SDC files, unmodified, if any
 
+# Optional: a variant without a simulation view is checked and elaborated, but has no workloads.
 [variant.sim]
 simulator = "verilator"                  # verilator | ghdl
 top = "testbench"
@@ -129,7 +132,7 @@ With `sim.cocotb`, `rtl-bench sim` builds the model once with the cocotb makefil
 `rtl-bench package --version <x.y.z> --out <dir>` writes `rtl-bench-v<x.y.z>.tar.gz`. It runs `check` first and refuses a git tree that is not clean. The archive holds the tracked files of `designs/`, `docs/`, the tool sources (`rtl-bench/`, `Cargo.toml`, `Cargo.lock`, `flake.nix`, `flake.lock`) and the top-level documents, under the folder `rtl-bench-v<x.y.z>/`, plus:
 
 - `VERSION` and `SOURCE_COMMIT` (the git commit),
-- `MANIFEST.toml`: one `[[variant]]` per variant with `id`, `design`, `top`, `licence`, the paths of the synthesis file list, include directories, macros, constraints and workloads (relative to the package root), so a consumer needs no tool.
+- `MANIFEST.toml`: one `[[variant]]` per variant with `id`, `design`, `top`, `licence`, the synthesis file list, include directories, defines, parameters, `single_unit`, `slang_flags`, `frontend_flags`, macros, clocks, resets, constraints and workloads (paths relative to the package root), so a consumer needs no tool. A variant without a simulation view has no `sim` table.
 
 The bytes depend only on the commit and the version: entries are sorted by path, owner and group are 0, the time of every entry is the commit time, and gzip has no name and no time. A push of a tag `v*` builds the package in CI and attaches it to a GitHub release.
 

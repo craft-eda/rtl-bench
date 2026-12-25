@@ -110,11 +110,16 @@ struct VariantEntry {
     synthesis_files: String,
     include_dirs: Vec<String>,
     defines: BTreeMap<String, String>,
+    parameters: BTreeMap<String, String>,
+    single_unit: bool,
+    slang_flags: Vec<String>,
+    frontend_flags: Vec<String>,
     macros: Vec<MacroEntry>,
     clocks: Vec<ClockEntry>,
     resets: Vec<String>,
     constraints: Vec<String>,
-    sim: SimEntry,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    sim: Option<SimEntry>,
     workloads: Vec<WorkloadEntry>,
 }
 
@@ -127,7 +132,8 @@ struct MacroEntry {
 #[derive(Serialize)]
 struct ClockEntry {
     name: String,
-    port: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    port: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -186,6 +192,10 @@ fn variant_entry(l: &Loaded, v: &Variant) -> VariantEntry {
         synthesis_files: p(&v.synth.files),
         include_dirs: v.synth.include_dirs.iter().map(p).collect(),
         defines: v.synth.defines.clone(),
+        parameters: v.synth.parameters.clone(),
+        single_unit: v.synth.single_unit,
+        slang_flags: v.synth.slang_flags.clone(),
+        frontend_flags: v.synth.frontend_flags.clone(),
         macros: v
             .synth
             .macros
@@ -205,20 +215,20 @@ fn variant_entry(l: &Loaded, v: &Variant) -> VariantEntry {
             .collect(),
         resets: v.constraints.resets.clone(),
         constraints: v.constraints.sdc.iter().map(p).collect(),
-        sim: SimEntry {
-            simulator: v.sim.simulator.clone(),
-            top: v.sim.top.clone(),
-            files: p(&v.sim.files),
-            standalone: v.sim.standalone,
-            include_dirs: v.sim.include_dirs.iter().map(p).collect(),
-            args: v.sim.args.clone(),
-            cocotb_dir: v.sim.cocotb.as_ref().map(|c| p(&c.dir)),
-            cocotb_module: v.sim.cocotb.as_ref().map(|c| c.module.clone()),
-        },
+        sim: v.sim.as_ref().map(|s| SimEntry {
+            simulator: s.simulator.clone(),
+            top: s.top.clone(),
+            files: p(&s.files),
+            standalone: s.standalone,
+            include_dirs: s.include_dirs.iter().map(p).collect(),
+            args: s.args.clone(),
+            cocotb_dir: s.cocotb.as_ref().map(|c| p(&c.dir)),
+            cocotb_module: s.cocotb.as_ref().map(|c| c.module.clone()),
+        }),
         workloads: v
             .sim
-            .workload
             .iter()
+            .flat_map(|s| s.workload.iter())
             .map(|w| WorkloadEntry {
                 id: w.id.clone(),
                 image: w.image.as_ref().map(p),
@@ -313,6 +323,29 @@ pub fn build(root: &Path, version: &str, out: &Path) -> Result<PathBuf, String> 
 
 #[cfg(test)]
 mod tests {
+    const NO_SIM: &str = r#"
+[design]
+id = "demo"
+name = "Demo"
+description = "d"
+[source]
+repository = "https://example.org/d"
+commit = "0123456789abcdef0123456789abcdef01234567"
+mode = "vendored"
+licence = "MIT"
+licence_files = ["src/LICENSE"]
+[[variant]]
+id = "one"
+description = "d"
+[variant.synth]
+top = "top"
+language = "sv-2017"
+files = "v/synth.f"
+[[variant.clock]]
+name = "clk"
+[variant.constraints]
+"#;
+
     use super::*;
     use std::io::Read;
 
@@ -525,6 +558,28 @@ max_cycles = 100
             "{manifest}"
         );
         assert!(manifest.contains("licence = \"MIT\""), "{manifest}");
+        for key in [
+            "single_unit = false",
+            "slang_flags = []",
+            "frontend_flags = []",
+        ] {
+            assert!(manifest.contains(key), "{key} missing: {manifest}");
+        }
+    }
+
+    #[test]
+    fn a_variant_without_a_simulation_view_has_no_sim_table() {
+        let designs = [Loaded {
+            dir: PathBuf::from("designs/demo"),
+            label: "designs/demo/design.toml".into(),
+            file: toml::from_str(NO_SIM).unwrap(),
+        }];
+        let manifest = manifest(&designs, "1.2.3", "c0ffee").unwrap();
+        assert!(manifest.contains("id = \"demo.one\""), "{manifest}");
+        assert!(!manifest.contains("sim"), "{manifest}");
+        assert!(!manifest.contains("[[variant.workloads]]"), "{manifest}");
+        assert!(manifest.contains("name = \"clk\""), "{manifest}");
+        assert!(!manifest.contains("port"), "{manifest}");
     }
 
     #[test]

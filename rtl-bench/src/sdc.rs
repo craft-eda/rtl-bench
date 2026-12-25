@@ -29,7 +29,7 @@ pub fn generate(full_id: &str, v: &Variant, technology: &str) -> Result<String, 
             )
         })?;
         out += &format!("# clock {}: {}\n", clk.name, clk.source);
-        periods.push(p as f64);
+        periods.push(p);
     }
     let (Some(fin), Some(fout)) = (c.input_delay_fraction, c.output_delay_fraction) else {
         return Err("input_delay_fraction and output_delay_fraction are not set".to_string());
@@ -39,15 +39,19 @@ pub fn generate(full_id: &str, v: &Variant, technology: &str) -> Result<String, 
         out += &format!("# upstream SDC, not applied here: {f}\n");
     }
     for (clk, p) in v.clock.iter().zip(&periods) {
-        out += &format!(
-            "create_clock -name {} -period {} [get_ports {}]\n",
-            clk.name,
-            ns(*p),
-            clk.port
-        );
+        match &clk.port {
+            Some(port) => {
+                out += &format!(
+                    "create_clock -name {} -period {} [get_ports {port}]\n",
+                    clk.name,
+                    ns(*p)
+                )
+            }
+            None => out += &format!("create_clock -name {} -period {}\n", clk.name, ns(*p)),
+        }
     }
     // The first clock launches the inputs and captures the outputs.
-    let mut skip: Vec<&str> = v.clock.iter().map(|k| k.port.as_str()).collect();
+    let mut skip: Vec<&str> = v.clock.iter().filter_map(|k| k.port.as_deref()).collect();
     skip.extend(c.resets.iter().map(String::as_str));
     out += &format!(
         "set_input_delay {} -clock {} [remove_from_collection [all_inputs] [get_ports {{{}}}]]\n",
@@ -173,6 +177,23 @@ dut = "tb.dut"
             err.contains("delay_fraction") && err.contains("not set"),
             "{err}"
         );
+    }
+
+    #[test]
+    fn a_period_may_have_decimals() {
+        let mut v = variant(1000, 0.2);
+        v.clock[0].period_ps.insert("asap7".into(), 20833.333);
+        let s = generate("d.v", &v, "asap7").unwrap();
+        assert!(s.contains("-period 20.833 "), "{s}");
+    }
+
+    #[test]
+    fn clock_without_port_is_virtual() {
+        let mut v = variant(1500, 0.2);
+        v.clock[0].port = None;
+        let s = generate("d.v", &v, "asap7").unwrap();
+        assert!(s.contains("create_clock -name clk -period 1.5\n"), "{s}");
+        assert!(!s.contains("get_ports clk_i"), "{s}");
     }
 
     #[test]

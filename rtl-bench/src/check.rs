@@ -217,7 +217,7 @@ pub fn check_design(l: &Loaded) -> Vec<String> {
                         ),
                     );
                 }
-                if *p == 0 {
+                if p.is_nan() || *p <= 0.0 {
                     e.add(
                         &format!("{ck}.period_ps.{tech}"),
                         "the period must be above 0",
@@ -259,7 +259,7 @@ pub fn check_design(l: &Loaded) -> Vec<String> {
 
         // simulation view
         let mk = format!("{vk}.sim");
-        let sim = &v.sim;
+        let Some(sim) = &v.sim else { continue };
         if sim.simulator != "verilator" && sim.simulator != "ghdl" {
             e.add(
                 &format!("{mk}.simulator"),
@@ -736,6 +736,8 @@ pub fn licence_matches(expr: &str, text: &str) -> bool {
         return ids.contains(&expr);
     }
     let has = |s: &str| text.contains(s);
+    let lower = text.to_lowercase();
+    let has_nocase = |s: &str| lower.contains(s);
     match expr {
         "Apache-2.0" => has("Apache License") && has("Version 2.0"),
         "MIT" => has("Permission is hereby granted, free of charge"),
@@ -745,10 +747,13 @@ pub fn licence_matches(expr: &str, text: &str) -> bool {
         "BSD-2-Clause" => {
             has("Redistribution and use in source and binary forms") && !has("Neither the name")
         }
-        "SHL-0.51" => has("Solderpad Hardware License") && has("0.51"),
-        "SHL-2.1" => has("Solderpad Hardware License") && has("version 2.1"),
+        // The Solderpad texts are written in several cases ("SOLDERPAD HARDWARE LICENSE version 0.51").
+        "SHL-0.51" => has_nocase("solderpad hardware licen") && has("0.51"),
+        "SHL-2.1" => {
+            has_nocase("solderpad hardware licen") && (has_nocase("version 2.1") || has("v2.1"))
+        }
         // The SHL-2.0 text names itself "Solderpad Hardware Licence v2.0" (solderpad.org/licenses/SHL-2.0).
-        "SHL-2.0" => has("Solderpad Hardware Licence") && has("v2.0"),
+        "SHL-2.0" => has_nocase("solderpad hardware licen") && has("v2.0"),
         // The text of the LGPL does not say "or later" (that is the choice of the file header, which
         // carries the SPDX line); both ids are stated by the one text of version 2.1.
         "LGPL-2.1" | "LGPL-2.1-only" | "LGPL-2.1-or-later" => {
@@ -757,6 +762,7 @@ pub fn licence_matches(expr: &str, text: &str) -> bool {
         "ISC" => has("Permission to use, copy, modify, and/or distribute this software"),
         "CERN-OHL-S-2.0" => has("CERN Open Hardware Licence Version 2 - Strongly Reciprocal"),
         "MulanPSL-2.0" => has("Mulan Permissive Software License") && has("Mulan PSL v2"),
+        "LicenseRef-NVDLA-1.0" => has("NVIDIA Open NVDLA License and Agreement v1.0"),
         "CC-BY-4.0" => has("CC-BY 4.0") || has("Creative Commons Attribution 4.0"),
         _ => false,
     }
@@ -859,6 +865,44 @@ timeout_s = 60
     fn good_design_passes() {
         let t = good();
         assert_eq!(run(&t), Vec::<String>::new());
+    }
+
+    #[test]
+    fn variant_without_a_simulation_view_passes() {
+        let t = good();
+        let p = t.path().join("designs/demo/design.toml");
+        let s = fs::read_to_string(&p).unwrap();
+        fs::write(&p, &s[..s.find("[variant.sim]").unwrap()]).unwrap();
+        fs::remove_file(t.path().join("designs/demo/src/tb.sv")).unwrap();
+        assert_eq!(run(&t), Vec::<String>::new());
+    }
+
+    #[test]
+    fn file_of_a_view_that_does_not_exist_is_still_an_error_without_simulation() {
+        let t = good();
+        let p = t.path().join("designs/demo/design.toml");
+        let s = fs::read_to_string(&p).unwrap();
+        fs::write(&p, &s[..s.find("[variant.sim]").unwrap()]).unwrap();
+        let errs = run(&t);
+        assert!(
+            errs.iter()
+                .any(|m| m.contains("src/tb.sv") && m.contains("listed by no view")),
+            "{errs:?}"
+        );
+    }
+
+    #[test]
+    fn solderpad_text_in_capitals_and_the_nvdla_text_are_recognised() {
+        let shl = "SOLDERPAD HARDWARE LICENSE version 0.51\n\nThis license is based closely on the Apache License Version 2.0";
+        assert!(licence_matches("SHL-0.51", shl));
+        assert!(!licence_matches("SHL-2.1", shl));
+        let shl21 = "Solderpad Hardware License v2.1\n\nThis license operates as a wraparound license to the Apache License";
+        assert!(licence_matches("SHL-2.1", shl21));
+        assert!(!licence_matches("SHL-0.51", shl21));
+        let nvdla =
+            "NVIDIA Open NVDLA License and Agreement v1.0\n\nNVIDIA's Deep Learning Accelerator";
+        assert!(licence_matches("LicenseRef-NVDLA-1.0", nvdla));
+        assert!(!licence_matches("LicenseRef-NVDLA-1.0", shl));
     }
 
     #[test]

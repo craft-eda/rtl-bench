@@ -71,7 +71,17 @@ pub struct Variant {
     #[serde(default)]
     pub clock: Vec<Clock>,
     pub constraints: Constraints,
-    pub sim: Sim,
+    /// The simulation view. A variant without one is checked and elaborated, not simulated.
+    pub sim: Option<Sim>,
+}
+
+impl Variant {
+    /// The simulation view. Callers check `sim.is_some()` first.
+    pub fn sim(&self) -> &Sim {
+        self.sim
+            .as_ref()
+            .expect("the caller checked that the variant has a simulation view")
+    }
 }
 
 #[derive(Debug, Deserialize, PartialEq, Clone, Copy)]
@@ -131,6 +141,10 @@ pub struct Synth {
     /// Further slang options for `rtl-bench elaborate`, with the reason in a comment.
     #[serde(default)]
     pub slang_flags: Vec<String>,
+    /// Options of a synthesis frontend that slang does not have (what to ignore, loop unroll limits),
+    /// as its driver writes them. `rtl-bench elaborate` does not pass them.
+    #[serde(default)]
+    pub frontend_flags: Vec<String>,
     /// VHDL library name for synthesis files (default: `work`).
     pub vhdl_library: Option<String>,
     /// Further GHDL options for `rtl-bench elaborate`, with the reason in a comment.
@@ -149,10 +163,11 @@ pub struct MemoryMacro {
 #[serde(deny_unknown_fields)]
 pub struct Clock {
     pub name: String,
-    pub port: String,
+    /// The input port of the clock; without it the clock is virtual (a block without a clock input).
+    pub port: Option<String>,
     /// Technology name to period in picoseconds. Empty until a period is decided.
     #[serde(default)]
-    pub period_ps: BTreeMap<String, u64>,
+    pub period_ps: BTreeMap<String, f64>,
     /// Where the periods come from; needed as soon as there is one.
     #[serde(default)]
     pub source: String,
