@@ -110,6 +110,53 @@ jobs:
             workloads: ""
           - variant: occamy.q2c2
             workloads: ""
+          # The variants without a simulation view are only elaborated with slang (a few seconds each).
+          - variant: ara.default
+            workloads: ""
+          - variant: cheshire.default
+            workloads: ""
+          - variant: cv32e40p.default
+            workloads: ""
+          - variant: cva6.default
+            workloads: ""
+          - variant: cvfpu.fp32_fma
+            workloads: ""
+          - variant: cvfpu.full
+            workloads: ""
+          - variant: ibex.minimal
+            workloads: ""
+          - variant: ibex.full
+            workloads: ""
+          - variant: ita.default
+            workloads: ""
+          - variant: mempool.minpool
+            workloads: ""
+          - variant: mempool.mempool
+            workloads: ""
+          - variant: mempool.terapool
+            workloads: ""
+          - variant: nvdla.top
+            workloads: ""
+          - variant: opope.default
+            workloads: ""
+          - variant: pulp_c910.default
+            workloads: ""
+          - variant: redmule.default
+            workloads: ""
+          - variant: serial_link.default
+            workloads: ""
+          - variant: snitch_cluster.minimal
+            workloads: ""
+          - variant: snitch_cluster.default
+            workloads: ""
+          - variant: snitch_cluster.default_latch
+            workloads: ""
+          - variant: snitch_cluster.occamy
+            workloads: ""
+          - variant: spatz.default
+            workloads: ""
+          - variant: spi_host.default
+            workloads: ""
           - variant: neorv32.default
             workloads: hello_world
           - variant: microwatt.core
