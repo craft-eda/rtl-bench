@@ -29,5 +29,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          # A release that exists must hold the same package.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release download "$TAG" --pattern SHA256SUMS --dir published
+            diff published/SHA256SUMS dist/SHA256SUMS
+            exit 0
+          fi
           gh release create "$TAG" dist/rtl-bench-*.tar.gz dist/SHA256SUMS \
             --title "$TAG" --verify-tag --notes "Reproducible package of the designs, docs and tool. MANIFEST.toml lists every variant."
