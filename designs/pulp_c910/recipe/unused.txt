@@ -1,0 +1,5 @@
+src/dependencies/axi/include/axi/assign.svh file of an include directory, reached from another file by `include`
+src/dependencies/axi/include/axi/port.svh file of an include directory, reached from another file by `include`
+src/dependencies/axi/include/axi/typedef.svh file of an include directory, reached from another file by `include`
+src/dependencies/common_cells/include/common_cells/assertions.svh file of an include directory, reached from another file by `include`
+src/dependencies/common_cells/include/common_cells/registers.svh file of an include directory, reached from another file by `include`

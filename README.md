@@ -35,6 +35,7 @@ The release is a tarball. Tools pin it by hash.
 | Occamy | q2c2 | [pulp-platform/occamy](https://github.com/pulp-platform/occamy) at `d5d0d8320bb6` | SHL-0.51 AND Apache-2.0 AND Apache-2.0 WITH SHL-2.0 AND LGPL-2.1-or-later | vendored |
 | OpenTitan Earl Grey | earlgrey | [lowRISC/opentitan](https://github.com/lowRISC/opentitan) at `96c62c527b18` | Apache-2.0 AND SHL-0.51 | vendored |
 | O-POPE | default | [pulp-platform/opope](https://github.com/pulp-platform/opope) at `76e544bab5f8` | SHL-0.51 AND Apache-2.0 | vendored |
+| PULP C910 | default | [pulp-platform/pulp-c910](https://github.com/pulp-platform/pulp-c910) at `896e5d339480` | SHL-0.51 AND Apache-2.0 | vendored |
 | RedMulE | default | [pulp-platform/redmule](https://github.com/pulp-platform/redmule) at `4c7bdf3c4648` | SHL-0.51 AND Apache-2.0 | vendored |
 | Saturn | rocketv256d128 | [ucb-bar/chipyard](https://github.com/ucb-bar/chipyard) at `157dd69e49b9` | BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause | vendored |
 | Serial Link | default | [pulp-platform/serial_link](https://github.com/pulp-platform/serial_link) at `164d327b6ebe` | SHL-0.51 AND Apache-2.0 | vendored |

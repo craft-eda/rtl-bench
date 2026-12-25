@@ -1,0 +1,86 @@
+[design]
+id = "pulp_c910"
+name = "PULP C910"
+description = "AXI-wrapped 64-bit T-Head C910 RISC-V core."
+
+# The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
+# the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.
+[source]
+repository = "https://github.com/pulp-platform/pulp-c910"
+commit = "896e5d339480762c4f89ac8c7a7c6e11cae08379"
+mode = "vendored"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = [
+  "src/main/LICENSE",
+  "src/main/LICENSE.T-Head",
+  "src/main/vendor/thead_openc910/LICENSE",
+  "licences/Apache-2.0.txt",
+  "licences/SHL-0.51.txt",
+]
+
+# The package: wrappers (src/variants), stubs (src/support), constraints (constraints/), Slang options and file lists.
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/eda-benchmarks"
+commit = "03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["licences/Apache-2.0.txt", "licences/SHL-0.51.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/axi"
+commit = "a8c53cee2520d328d390c507c88818e8ac144c8c"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/axi/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/common_cells"
+commit = "1281545696eb3fcba50ec5b4275993476a3c710e"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = ["src/dependencies/common_cells/LICENSE", "licences/Apache-2.0.txt"]
+
+[[variant]]
+id = "default"
+description = "AXI-wrapped 64-bit T-Head C910 RISC-V core."
+
+[variant.synth]
+top = "pulp_c910_synth"
+language = "sv-2017"
+files = "variants/default/synth.f"
+include_dirs = [
+  "src/dependencies/axi/include",
+  "src/dependencies/axi/include",
+  "src/dependencies/common_cells/include",
+  "src/main/vendor/thead_openc910/C910_RTL_FACTORY/gen_rtl/cpu/rtl",
+  "src/main/vendor/thead_openc910/C910_RTL_FACTORY/gen_rtl/mmu/rtl",
+]
+defines = { TARGET_FLIST = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", SYNTHESIS = "" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+# The options of the package for its synthesis frontend (`yosys-slang.args`); Slang itself does not have them.
+frontend_flags = ["--ignore-timing"]
+# Memories kept as macros: the stub of the package declares them as black boxes (there is no behavioural model).
+macros = [
+  { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 1000 }
+source = "`create_clock` of constraints/default.asap7.sdc, the SDC of the package for ASAP7."
+
+[[variant.clock]]
+name = "rtc_clk"
+port = "rtc_i"
+period_ps = { asap7 = 30517578.125 }
+source = "`create_clock` of constraints/default.asap7.sdc, the SDC of the package for ASAP7."
+
+[[variant.clock]]
+name = "jtag_tck"
+port = "jtag_tck_i"
+period_ps = { asap7 = 50000 }
+source = "`create_clock` of constraints/default.asap7.sdc, the SDC of the package for ASAP7."
+
+[variant.constraints]
+resets = ["rst_ni", "jtag_trst_ni"]
+sdc = ["constraints/default.asap7.sdc"]
