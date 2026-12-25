@@ -1,0 +1,67 @@
+[design]
+id = "ita"
+name = "ITA"
+description = "Integer transformer-attention accelerator."
+
+# The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
+# the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.
+[source]
+repository = "https://github.com/pulp-platform/ITA"
+commit = "ba96519becce195d64e85eb9a5302e8a1d5487e7"
+mode = "vendored"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = [
+  "src/main/LICENSE.hw",
+  "src/main/LICENSE.sw",
+  "licences/Apache-2.0.txt",
+  "licences/SHL-0.51.txt",
+]
+
+# The package: wrappers (src/variants), stubs (src/support), constraints (constraints/), Slang options and file lists.
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/eda-benchmarks"
+commit = "03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["licences/Apache-2.0.txt", "licences/SHL-0.51.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/common_cells"
+commit = "1281545696eb3fcba50ec5b4275993476a3c710e"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = ["src/dependencies/common_cells/LICENSE", "licences/Apache-2.0.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/tech_cells_generic"
+commit = "3a3de73632a06826b1bd9c65a0a2e92b32016845"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/tech_cells_generic/LICENSE"]
+
+[[variant]]
+id = "default"
+description = "Integer transformer-attention accelerator."
+
+[variant.synth]
+top = "ita"
+language = "sv-2017"
+files = "variants/default/synth.f"
+include_dirs = [
+  "src/dependencies/common_cells/include",
+]
+defines = { TARGET_FLIST = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", SYNTHESIS = "" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+# Memories kept as macros: the stub of the package declares them as black boxes (there is no behavioural model).
+macros = [
+  { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 1000 }
+source = "`create_clock` of constraints/default.asap7.sdc, the SDC of the package for ASAP7."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/default.asap7.sdc"]
