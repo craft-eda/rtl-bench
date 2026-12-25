@@ -1,0 +1,104 @@
+[design]
+id = "opope"
+name = "O-POPE"
+description = "Pipelined outer-product GEMM accelerator."
+
+# The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
+# the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.
+[source]
+repository = "https://github.com/pulp-platform/opope"
+commit = "76e544bab5f821a199f5f82b80b8ad483bfaaa8f"
+mode = "vendored"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = [
+  "src/main/LICENSE_HW",
+  "src/main/LICENSE_SW",
+  "licences/Apache-2.0.txt",
+]
+
+# The package: wrappers (src/variants), stubs (src/support), constraints (constraints/), Slang options and file lists.
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/eda-benchmarks"
+commit = "03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2"
+licence = "Apache-2.0"
+licence_files = ["licences/Apache-2.0.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cluster_interconnect"
+commit = "1284def6c0b7f7e9355eb093d00883ad9dead1b7"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/cluster_interconnect/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/common_cells"
+commit = "1281545696eb3fcba50ec5b4275993476a3c710e"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = ["src/dependencies/common_cells/LICENSE", "licences/Apache-2.0.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cvfpu"
+commit = "a8e0cba6dd50f357ece73c2c955d96efc3c6c315"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["src/dependencies/fpnew/LICENSE.apache", "src/dependencies/fpnew/LICENSE.solderpad", "src/dependencies/fpnew/vendor/opene906/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/fpu_div_sqrt_mvp"
+commit = "86e1f558b3c95e91577c41b2fc452c86b04e85ac"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/fpu_div_sqrt_mvp/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/hci"
+commit = "90d55999bf357df6af153d20fc2786fc35167c59"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/hci/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/hwpe-ctrl"
+commit = "2e7f41c55284b502e5deb019ceae904702d06494"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/hwpe-ctrl/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/hwpe-stream"
+commit = "05cb8303693065812e9d6bfe10976220fb455666"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/hwpe-stream/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/tech_cells_generic"
+commit = "3a3de73632a06826b1bd9c65a0a2e92b32016845"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/tech_cells_generic/LICENSE"]
+
+[[variant]]
+id = "default"
+description = "Pipelined outer-product GEMM accelerator."
+
+[variant.synth]
+top = "opope_wrap"
+language = "sv-2017"
+files = "variants/default/synth.f"
+include_dirs = [
+  "src/dependencies/cluster_interconnect/rtl/low_latency_interco",
+  "src/dependencies/cluster_interconnect/rtl/peripheral_interco",
+  "src/dependencies/common_cells/include",
+  "src/dependencies/hci/rtl/common",
+  "src/dependencies/hwpe-ctrl/rtl",
+  "src/dependencies/hwpe-stream/rtl",
+  "src/main/rtl",
+]
+defines = { TARGET_FLIST = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", TARGET_OPOPE_HWPE = "", SYNTHESIS = "" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 1000 }
+source = "`create_clock` of constraints/default.asap7.sdc, the SDC of the package for ASAP7."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/default.asap7.sdc"]
