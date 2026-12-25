@@ -101,3 +101,8 @@ source = "`create_clock` of constraints/default.asap7.sdc, the SDC of the packag
 [variant.constraints]
 resets = ["rst_ni", "rst_sl_ni", "rst_reg_ni"]
 sdc = ["constraints/default.asap7.sdc"]
+
+# default.asap7.sdc defines no clock for clk_slow, the toggle flop of slink_phys_layer_tx that divides clk_i by clk_div_i.
+[[variant.constraints.defect]]
+file = "constraints/default.asap7.sdc"
+reason = "no clock is defined for clk_slow (slink_phys_layer.sv:35, set at :72 and :83, toggled at :78-79 when :55 is true), which clocks data_lo_q and data_hi_q (:96-97, the DDR mode) or data_out_q (:108, the SDR mode); these registers have no clock in the file. Its only generated clock, slink_tx_clk, is on the port slink_rcv_clk_o."
