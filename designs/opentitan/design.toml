@@ -64,6 +64,7 @@ macros = [
   { module = "prim_otp", model = "src/hw/ip/prim_generic/rtl/prim_generic_otp.sv" },
   { module = "prim_flash", model = "src/hw/ip/prim_generic/rtl/prim_generic_flash.sv" },
   { module = "prim_pad_wrapper", model = "src/hw/ip/prim_generic/rtl/prim_generic_pad_wrapper.sv" },
+  { module = "prim_usb_diff_rx", model = "src/hw/ip/prim_generic/rtl/prim_generic_usb_diff_rx.sv" },
   { module = "ast", model = "src/hw/top_earlgrey/ip/ast/rtl/ast.sv" },
 ]
 
