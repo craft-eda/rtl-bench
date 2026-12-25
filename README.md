@@ -43,6 +43,7 @@ The release is a tarball. Tools pin it by hash.
 | Snitch Cluster | default | [pulp-platform/snitch_cluster](https://github.com/pulp-platform/snitch_cluster) at `3334a6ae5c0e` | Apache-2.0 AND SHL-0.51 | vendored |
 | Snitch Cluster | default_latch | [pulp-platform/snitch_cluster](https://github.com/pulp-platform/snitch_cluster) at `3334a6ae5c0e` | Apache-2.0 AND SHL-0.51 | vendored |
 | Snitch Cluster | occamy | [pulp-platform/snitch_cluster](https://github.com/pulp-platform/snitch_cluster) at `3334a6ae5c0e` | Apache-2.0 AND SHL-0.51 | vendored |
+| Spatz | default | [pulp-platform/spatz](https://github.com/pulp-platform/spatz) at `c4efc376cf04` | Apache-2.0 AND SHL-0.51 | vendored |
 | SPI Host | default | [pulp-platform/opentitan_peripherals](https://github.com/pulp-platform/opentitan_peripherals) at `cd3153de2783` | Apache-2.0 AND SHL-0.51 | vendored |
 | Taxi | eth_phy_10g | [fpganinja/taxi](https://github.com/fpganinja/taxi) at `cc70b270b910` | CERN-OHL-S-2.0 AND MIT | vendored |
 | Taxi | kc705_gmii | [fpganinja/taxi](https://github.com/fpganinja/taxi) at `cc70b270b910` | CERN-OHL-S-2.0 AND MIT | vendored |
