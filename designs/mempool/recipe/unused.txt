@@ -1,0 +1,13 @@
+src/dependencies/apb/include/apb/assign.svh file of an include directory, reached from another file by `include`
+src/dependencies/apb/include/apb/typedef.svh file of an include directory, reached from another file by `include`
+src/dependencies/axi/include/axi/assign.svh file of an include directory, reached from another file by `include`
+src/dependencies/axi/include/axi/port.svh file of an include directory, reached from another file by `include`
+src/dependencies/axi/include/axi/typedef.svh file of an include directory, reached from another file by `include`
+src/dependencies/common_cells/include/common_cells/assertions.svh file of an include directory, reached from another file by `include`
+src/dependencies/common_cells/include/common_cells/registers.svh file of an include directory, reached from another file by `include`
+src/dependencies/fpnew/README.license.md licence note of the upstream repository
+src/dependencies/register_interface/include/register_interface/assign.svh file of an include directory, reached from another file by `include`
+src/dependencies/register_interface/include/register_interface/typedef.svh file of an include directory, reached from another file by `include`
+src/main/hardware/deps/reqrsp_interface/include/reqrsp_interface/assign.svh file of an include directory, reached from another file by `include`
+src/main/hardware/deps/reqrsp_interface/include/reqrsp_interface/typedef.svh file of an include directory, reached from another file by `include`
+src/main/hardware/include/mempool/mempool.svh file of an include directory, reached from another file by `include`

@@ -1,0 +1,196 @@
+[design]
+id = "mempool"
+name = "MemPool"
+description = "Shared-L1 many-core RISC-V system in three sizes: 16, 256 and 1024 cores."
+
+# The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
+# the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.
+[source]
+repository = "https://github.com/pulp-platform/mempool"
+commit = "3855df6da1893a5d18f34f3feaca5486d681738e"
+mode = "vendored"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = [
+  "src/main/LICENSE",
+  "src/main/hardware/LICENSE",
+  "licences/Apache-2.0.txt",
+  "licences/SHL-0.51.txt",
+]
+
+# The package: wrappers (src/variants), stubs (src/support), constraints (constraints/), Slang options and file lists.
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/eda-benchmarks"
+commit = "03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["licences/Apache-2.0.txt", "licences/SHL-0.51.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/apb"
+commit = "77ddf073f194d44b9119949d2421be59789e69ae"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/apb/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/axi"
+commit = "ac5deb3ff086aa34b168f392c051e92603d6c0e2"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/axi/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cluster_icache"
+commit = "0e1fb6751d9684d968ba7fb40836e6118b448ecd"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/cluster_icache/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cluster_interconnect"
+commit = "7d0a4f8acae71a583a6713cab5554e60b9bb8d27"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/cluster_interconnect/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/common_cells"
+commit = "13f28aa0021fc22c0d01a12d618fda58d2c93239"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = ["src/dependencies/common_cells/LICENSE", "licences/Apache-2.0.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cvfpu"
+commit = "9481d57c161bb160fd294eae07279082bff06698"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["src/dependencies/fpnew/LICENSE.apache", "src/dependencies/fpnew/LICENSE.solderpad", "src/dependencies/fpnew/vendor/opene906/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/fpu_div_sqrt_mvp"
+commit = "917dd79cb2dc1a8f43df1a84e0e4231508a980e9"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/fpu_div_sqrt_mvp/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/register_interface"
+commit = "e25b36670ff7aab3402f40efcc2b11ee0f31cf19"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = ["src/dependencies/register_interface/LICENSE", "licences/Apache-2.0.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/tech_cells_generic"
+commit = "7968dd6e6180df2c644636bc6d2908a49f2190cf"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/tech_cells_generic/LICENSE"]
+
+[[variant]]
+id = "minpool"
+description = "Shared-L1 many-core system with 16 RISC-V cores."
+
+[variant.synth]
+top = "mempool_system"
+language = "sv-2017"
+files = "variants/minpool/synth.f"
+include_dirs = [
+  "src/dependencies/apb/include",
+  "src/dependencies/axi/include",
+  "src/dependencies/cluster_interconnect/rtl/low_latency_interco",
+  "src/dependencies/cluster_interconnect/rtl/peripheral_interco",
+  "src/dependencies/common_cells/include",
+  "src/dependencies/register_interface/include",
+  "src/main/hardware/deps/reqrsp_interface/include",
+  "src/main/hardware/include",
+]
+defines = { TARGET_FLIST = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", TARGET_SCM_USE_LATCH_SCM = "1", SNITCH_ENABLE_PERF = "1", SNITCH_ENABLE_STALL_COUNTER = "1", SYNTHESIS = "", L1_BANK_SIZE = "1024", SEQ_MEM_SIZE = "512", XQUEUE_SIZE = "0", NUM_CORES = "16", NUM_GROUPS = "4", NUM_CORES_PER_TILE = "4", NUM_DIVSQRT_PER_TILE = "1", BANKING_FACTOR = "4", AXI_DATA_WIDTH = "256", RO_LINE_WIDTH = "256", AXI_HIER_RADIX = "2", AXI_MASTERS_PER_GROUP = "1", DMAS_PER_GROUP = "1", L2_SIZE = "4194304", L2_BANKS = "4" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+# The options of the package for its synthesis frontend (`yosys-slang.args`); Slang itself does not have them.
+frontend_flags = ["--ignore-assertions", "--ignore-initial", "--unroll-limit=100000"]
+# Memories kept as macros: the stub of the package declares them as black boxes (there is no behavioural model).
+macros = [
+  { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 3000 }
+source = "`create_clock` of constraints/minpool.asap7.sdc, the SDC of the package for ASAP7."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/minpool.asap7.sdc"]
+
+[[variant]]
+id = "mempool"
+description = "Shared-L1 many-core system with 256 RISC-V cores."
+
+[variant.synth]
+top = "mempool_system"
+language = "sv-2017"
+files = "variants/mempool/synth.f"
+include_dirs = [
+  "src/dependencies/apb/include",
+  "src/dependencies/axi/include",
+  "src/dependencies/cluster_interconnect/rtl/low_latency_interco",
+  "src/dependencies/cluster_interconnect/rtl/peripheral_interco",
+  "src/dependencies/common_cells/include",
+  "src/dependencies/register_interface/include",
+  "src/main/hardware/deps/reqrsp_interface/include",
+  "src/main/hardware/include",
+]
+defines = { TARGET_FLIST = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", TARGET_SCM_USE_LATCH_SCM = "1", SNITCH_ENABLE_PERF = "1", SNITCH_ENABLE_STALL_COUNTER = "1", SYNTHESIS = "", L1_BANK_SIZE = "1024", SEQ_MEM_SIZE = "512", XQUEUE_SIZE = "0", NUM_CORES = "256", NUM_GROUPS = "4", NUM_CORES_PER_TILE = "4", NUM_DIVSQRT_PER_TILE = "1", BANKING_FACTOR = "4", AXI_DATA_WIDTH = "512", RO_LINE_WIDTH = "512", AXI_HIER_RADIX = "17", AXI_MASTERS_PER_GROUP = "1", DMAS_PER_GROUP = "1", L2_SIZE = "4194304", L2_BANKS = "4" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+# The options of the package for its synthesis frontend (`yosys-slang.args`); Slang itself does not have them.
+frontend_flags = ["--ignore-assertions", "--ignore-initial", "--unroll-limit=100000"]
+# Memories kept as macros: the stub of the package declares them as black boxes (there is no behavioural model).
+macros = [
+  { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 3000 }
+source = "`create_clock` of constraints/mempool.asap7.sdc, the SDC of the package for ASAP7. The package lists the period of this variant as TBD; the value of the SDC is provisional."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/mempool.asap7.sdc"]
+
+[[variant]]
+id = "terapool"
+description = "Shared-L1 many-core system with 1024 RISC-V cores."
+
+[variant.synth]
+top = "mempool_system"
+language = "sv-2017"
+files = "variants/terapool/synth.f"
+include_dirs = [
+  "src/dependencies/apb/include",
+  "src/dependencies/axi/include",
+  "src/dependencies/cluster_interconnect/rtl/low_latency_interco",
+  "src/dependencies/cluster_interconnect/rtl/peripheral_interco",
+  "src/dependencies/common_cells/include",
+  "src/dependencies/register_interface/include",
+  "src/main/hardware/deps/reqrsp_interface/include",
+  "src/main/hardware/include",
+]
+defines = { TARGET_FLIST = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", TARGET_SCM_USE_LATCH_SCM = "1", SNITCH_ENABLE_PERF = "1", SNITCH_ENABLE_STALL_COUNTER = "1", SYNTHESIS = "", L1_BANK_SIZE = "1024", SEQ_MEM_SIZE = "512", XQUEUE_SIZE = "0", TERAPOOL = "", NUM_CORES = "1024", NUM_GROUPS = "4", NUM_CORES_PER_TILE = "8", NUM_SUB_GROUPS_PER_GROUP = "4", NUM_DIVSQRT_PER_TILE = "2", BANKING_FACTOR = "4", REMOTE_GROUP_LATENCY_CYCLES = "7", AXI_DATA_WIDTH = "512", RO_LINE_WIDTH = "512", AXI_HIER_RADIX = "9", AXI_MASTERS_PER_GROUP = "4", DMAS_PER_GROUP = "4", L2_SIZE = "16777216", L2_BANKS = "16" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+# The options of the package for its synthesis frontend (`yosys-slang.args`); Slang itself does not have them.
+frontend_flags = ["--ignore-assertions", "--ignore-initial", "--unroll-limit=100000"]
+# Memories kept as macros: the stub of the package declares them as black boxes (there is no behavioural model).
+macros = [
+  { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 3000 }
+source = "`create_clock` of constraints/terapool.asap7.sdc, the SDC of the package for ASAP7. The package lists the period of this variant as TBD; the value of the SDC is provisional."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/terapool.asap7.sdc"]
