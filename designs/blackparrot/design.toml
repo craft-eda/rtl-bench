@@ -56,7 +56,11 @@ include_dirs = [
   "src/external/basejump_stl/bsg_tag",
   "src/external/basejump_stl/bsg_test",
 ]
-defines = { BP_CFG_FLOWVAR = "e_bp_unicore_cfg" }
+# SYNTHESIS is set by every synthesis tool. With it, basejump_stl bsg_defines.sv:97-111 defines BSG_VIVADO_SYNTH_FAILS as a
+# name that is not a macro body (a syntax error where it is used) unless one of DC, CDS_TOOL_DEFINE, SURELOG or YOSYS is
+# defined. YOSYS is the one of an open flow; it also selects the pipelined FMA (bp_be_pipe_fma.sv:122-132: with SYNTHESIS
+# and neither DC nor CDS_TOOL_DEFINE the FMA has one and two pipeline stages, with DC it has none and needs retiming).
+defines = { BP_CFG_FLOWVAR = "e_bp_unicore_cfg", SYNTHESIS = "1", YOSYS = "1" }
 # The memories of BaseJump STL that the design instantiates. Each wrapper instantiates its behavioural
 # model (the _synth module); a process replaces the wrapper by a hard macro, which this repository does
 # not do.
@@ -97,6 +101,7 @@ cycles_pattern = 'clk\s*:\s*([0-9]+)'
 cycles_file = "perf_0.trace"
 defines = { BSG_NO_TIMESCALE = "1" }
 dut = "testbench.wrapper"
+undefine = ["SYNTHESIS", "YOSYS"]   # the simulation is not a synthesis run: the FMA has no pipeline stages there
 support = ["src/bp_top/verilator/waiver.vlt"]
 # upstream's Makefile.collateral: prog.riscv -> prog.bin -> prog.mem, then +elf_file and +init_mem
 prepare = [
