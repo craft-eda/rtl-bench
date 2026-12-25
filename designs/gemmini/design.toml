@@ -101,6 +101,10 @@ macros = [
   { module = "rockettile_icache_tag_array_ext", model = "src/generated/chipyard.harness.TestHarness.GemminiRocketConfig.top.mems.v" },
   { module = "rockettile_icache_data_arrays_0_ext", model = "src/generated/chipyard.harness.TestHarness.GemminiRocketConfig.top.mems.v" },
   { module = "mem_1_ext", model = "src/generated/chipyard.harness.TestHarness.GemminiRocketConfig.top.mems.v" },
+  # The pad cells of the chip top: models of chipyard's generated files with a pad and an enable, no state. A process
+  # replaces them by its pad cells (extern_modules.sv lists them as external modules).
+  { module = "GenericDigitalInIOCell", model = "src/generated/GenericDigitalInIOCell.v" },
+  { module = "GenericDigitalOutIOCell", model = "src/generated/GenericDigitalOutIOCell.v" },
 ]
 
 # No period and no I/O delays. ChipTop has the clock inputs clock_uncore (the SoC and the core), jtag_TCK and
