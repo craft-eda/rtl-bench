@@ -256,6 +256,7 @@ pub fn check_design(l: &Loaded) -> Vec<String> {
         for (i, s) in v.constraints.sdc.iter().enumerate() {
             exists(&mut e, dir, &format!("{kk}.sdc[{i}]"), s, &mut listed);
         }
+        check_sdc_records(&mut e, dir, &kk, &v.constraints);
 
         // simulation view
         let mk = format!("{vk}.sim");
@@ -610,6 +611,65 @@ fn norm(p: &str) -> String {
 }
 
 /// The file must exist; it counts as listed.
+/// The Tcl variables and the defects of the constraint files: every record points at something the
+/// files really contain.
+fn check_sdc_records(e: &mut Errors, dir: &Path, kk: &str, c: &crate::schema::Constraints) {
+    let text: Vec<(&String, String)> = c
+        .sdc
+        .iter()
+        .filter_map(|s| fs::read_to_string(dir.join(s)).ok().map(|t| (s, t)))
+        .collect();
+    let mut seen = BTreeSet::new();
+    for (i, t) in c.tcl.iter().enumerate() {
+        let key = format!("{kk}.tcl[{i}]");
+        if !seen.insert(t.name.as_str()) {
+            e.add(&key, format!("`{}` is listed twice", t.name));
+        }
+        if t.source.trim().is_empty() {
+            e.add(&format!("{key}.source"), "needs a source");
+        }
+        let name = regex::escape(&t.name);
+        // `$name` or `${name}` that is not followed by more name characters.
+        let read = Regex::new(&format!(r"\$\{{?{name}([^A-Za-z0-9_]|$)")).unwrap();
+        let set = Regex::new(&format!(r"(?m)^\s*set\s+{name}\s")).unwrap();
+        if c.sdc.is_empty() {
+            e.add(&key, "the variant has no `sdc` file");
+        } else if !text.iter().any(|(_, t)| read.is_match(t)) {
+            e.add(&key, format!("no `sdc` file reads `{}`", t.name));
+        }
+        if text.iter().any(|(_, t)| set.is_match(t)) {
+            e.add(
+                &key,
+                format!(
+                    "an `sdc` file sets `{}` itself, so it needs no value",
+                    t.name
+                ),
+            );
+        }
+    }
+    for (i, d) in c.defect.iter().enumerate() {
+        let key = format!("{kk}.defect[{i}]");
+        if d.reason.trim().is_empty() {
+            e.add(&format!("{key}.reason"), "needs a reason");
+        }
+        let Some((_, t)) = text.iter().find(|(s, _)| norm(s) == norm(&d.file)) else {
+            e.add(
+                &format!("{key}.file"),
+                format!("`{}` is not an `sdc` file of the variant", d.file),
+            );
+            continue;
+        };
+        if let Some(l) = d.line {
+            if l == 0 || l as usize > t.lines().count() {
+                e.add(
+                    &format!("{key}.line"),
+                    format!("`{}` has {} lines, not {l}", d.file, t.lines().count()),
+                );
+            }
+        }
+    }
+}
+
 fn exists(e: &mut Errors, dir: &Path, key: &str, p: &str, listed: &mut BTreeSet<String>) {
     if !path_ok(e, key, p) {
         return;
@@ -913,6 +973,87 @@ timeout_s = 60
         )
         .unwrap();
         assert!(!run(&t).iter().any(|m| m.contains("twice")));
+    }
+
+    fn with_sdc(t: &TempDir, sdc: &str, records: &str) {
+        fs::create_dir_all(t.path().join("designs/demo/c")).unwrap();
+        fs::write(t.path().join("designs/demo/c/a.sdc"), sdc).unwrap();
+        edit(
+            t,
+            "false_paths = [{ from = \"rst\" }]\n",
+            &format!("false_paths = [{{ from = \"rst\" }}]\nsdc = [\"c/a.sdc\"]\n{records}"),
+        );
+    }
+
+    #[test]
+    fn tcl_variables_and_defects_of_the_constraint_files_are_checked() {
+        let sdc = "set A 1\nif {$MODE eq \"x\"} { puts ${CELL} }\nbad_command\n";
+        let ok =
+            "[[variant.constraints.tcl]]\nname = \"MODE\"\nvalue = \"x\"\nsource = \"a.sdc:2\"\n\
+                  [[variant.constraints.tcl]]\nname = \"CELL\"\nsource = \"a.sdc:2\"\n\
+                  [[variant.constraints.defect]]\nfile = \"c/a.sdc\"\nline = 3\nreason = \"r\"\n";
+        let t = good();
+        with_sdc(&t, sdc, ok);
+        assert_eq!(run(&t), Vec::<String>::new());
+
+        // a variable that no file reads, one that a file sets, a name that is only a prefix
+        for (rec, msg) in [
+            (
+                "name = \"OTHER\"\nsource = \"s\"",
+                "no `sdc` file reads `OTHER`",
+            ),
+            (
+                "name = \"A\"\nvalue = \"2\"\nsource = \"s\"",
+                "sets `A` itself",
+            ),
+            (
+                "name = \"MOD\"\nsource = \"s\"",
+                "no `sdc` file reads `MOD`",
+            ),
+            ("name = \"MODE\"\nsource = \" \"", "needs a source"),
+        ] {
+            let t = good();
+            with_sdc(&t, sdc, &format!("[[variant.constraints.tcl]]\n{rec}\n"));
+            let errs = run(&t);
+            assert!(
+                errs.iter()
+                    .any(|m| m.contains("constraints.tcl[0]") && m.contains(msg)),
+                "{msg}: {errs:?}"
+            );
+        }
+        let t = good();
+        with_sdc(
+            &t,
+            sdc,
+            "[[variant.constraints.tcl]]\nname = \"MODE\"\nsource = \"s\"\n\
+             [[variant.constraints.tcl]]\nname = \"MODE\"\nsource = \"s\"\n",
+        );
+        assert!(run(&t)
+            .iter()
+            .any(|m| m.contains("tcl[1]") && m.contains("listed twice")));
+
+        // a defect in a file that is not listed, a line beyond the end, no reason
+        for (rec, msg) in [
+            ("file = \"c/b.sdc\"\nreason = \"r\"", "not an `sdc` file"),
+            (
+                "file = \"c/a.sdc\"\nline = 4\nreason = \"r\"",
+                "has 3 lines, not 4",
+            ),
+            (
+                "file = \"c/a.sdc\"\nline = 0\nreason = \"r\"",
+                "has 3 lines, not 0",
+            ),
+            ("file = \"c/a.sdc\"\nreason = \"\"", "needs a reason"),
+        ] {
+            let t = good();
+            with_sdc(&t, sdc, &format!("[[variant.constraints.defect]]\n{rec}\n"));
+            let errs = run(&t);
+            assert!(
+                errs.iter()
+                    .any(|m| m.contains("constraints.defect[0]") && m.contains(msg)),
+                "{msg}: {errs:?}"
+            );
+        }
     }
 
     #[test]

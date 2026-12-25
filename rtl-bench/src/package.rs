@@ -132,6 +132,10 @@ struct VariantEntry {
     clocks: Vec<ClockEntry>,
     resets: Vec<String>,
     constraints: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    tcl_variables: Vec<TclEntry>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    constraint_defects: Vec<DefectEntry>,
     #[serde(skip_serializing_if = "Option::is_none")]
     sim: Option<SimEntry>,
     workloads: Vec<WorkloadEntry>,
@@ -141,6 +145,23 @@ struct VariantEntry {
 struct MacroEntry {
     module: String,
     model: String,
+}
+
+#[derive(Serialize)]
+struct TclEntry {
+    name: String,
+    /// Absent: the value is a name of the target library, which the consumer supplies.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    value: Option<String>,
+    source: String,
+}
+
+#[derive(Serialize)]
+struct DefectEntry {
+    file: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    line: Option<u32>,
+    reason: String,
 }
 
 #[derive(Serialize)]
@@ -233,6 +254,26 @@ fn variant_entry(l: &Loaded, v: &Variant) -> VariantEntry {
             .collect(),
         resets: v.constraints.resets.clone(),
         constraints: v.constraints.sdc.iter().map(p).collect(),
+        tcl_variables: v
+            .constraints
+            .tcl
+            .iter()
+            .map(|t| TclEntry {
+                name: t.name.clone(),
+                value: t.value.clone(),
+                source: t.source.clone(),
+            })
+            .collect(),
+        constraint_defects: v
+            .constraints
+            .defect
+            .iter()
+            .map(|d| DefectEntry {
+                file: p(&d.file),
+                line: d.line,
+                reason: d.reason.clone(),
+            })
+            .collect(),
         sim: v.sim.as_ref().map(|s| SimEntry {
             simulator: s.simulator.clone(),
             top: s.top.clone(),
@@ -629,7 +670,37 @@ max_cycles = 100
         assert!(!manifest.contains("port"), "{manifest}");
         assert!(manifest.contains("period_ps"), "{manifest}");
         assert!(manifest.contains("asap7 = 1500.5"), "{manifest}");
+        assert!(!manifest.contains("tcl_variables"), "{manifest}");
+        assert!(!manifest.contains("constraint_defects"), "{manifest}");
     }
+
+    #[test]
+    fn tcl_variables_and_defects_are_in_the_manifest() {
+        let text = format!(
+            "{NO_SIM}sdc = [\"c/a.sdc\"]\n\
+             [[variant.constraints.tcl]]\nname = \"IS_CDC_RUN\"\nvalue = \"0\"\nsource = \"a.sdc:3\"\n\
+             [[variant.constraints.tcl]]\nname = \"CELL\"\nsource = \"a.sdc:9\"\n\
+             [[variant.constraints.defect]]\nfile = \"c/a.sdc\"\nline = 7\nreason = \"no such command\"\n"
+        );
+        let designs = [Loaded {
+            dir: PathBuf::from("designs/demo"),
+            label: "designs/demo/design.toml".into(),
+            file: toml::from_str(&text).unwrap(),
+        }];
+        let m: toml::Value =
+            toml::from_str(&manifest(&designs, "1.2.3", "c0ffee").unwrap()).unwrap();
+        let v = &m["variant"][0];
+        let tcl = v["tcl_variables"].as_array().unwrap();
+        assert_eq!(tcl[0]["name"].as_str(), Some("IS_CDC_RUN"));
+        assert_eq!(tcl[0]["value"].as_str(), Some("0"));
+        assert_eq!(tcl[1]["name"].as_str(), Some("CELL"));
+        assert!(tcl[1].get("value").is_none());
+        let d = &v["constraint_defects"][0];
+        assert_eq!(d["file"].as_str(), Some("designs/demo/c/a.sdc"));
+        assert_eq!(d["line"].as_integer(), Some(7));
+        assert_eq!(d["reason"].as_str(), Some("no such command"));
+    }
+
     #[test]
     fn prerelease_version_survives_packaging() {
         let repo = git_repo();

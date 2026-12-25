@@ -200,6 +200,39 @@ pub struct Constraints {
     pub false_paths: Vec<FalsePath>,
     #[serde(default)]
     pub sdc: Vec<String>,
+    /// Tcl variables that the `sdc` files read and do not set.
+    #[serde(default)]
+    pub tcl: Vec<TclVariable>,
+    /// Faults of the `sdc` files, recorded and not edited.
+    #[serde(default)]
+    pub defect: Vec<SdcDefect>,
+}
+
+/// A Tcl variable that a constraint file reads and nothing in the files sets. The consumer sets it
+/// before it reads the files.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TclVariable {
+    pub name: String,
+    /// The value that makes the file take its branches for a synthesis run. Without it the value
+    /// is a name of the target library (a library cell, a library, a pin), which the consumer
+    /// supplies from its kit; `source` says what the name stands for.
+    pub value: Option<String>,
+    /// Where the file reads the variable, and why the value is this one.
+    pub source: String,
+}
+
+/// A fault of a constraint file, in the file as upstream ships it: a command that does not exist,
+/// an object that the design does not have, a name that the synthesis view of the package cannot
+/// resolve. A tool that reads the file reports it; it is not a limit of the tool.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SdcDefect {
+    /// One of the `sdc` files.
+    pub file: String,
+    /// The first line of the fault; without it the fault is of the whole file.
+    pub line: Option<u32>,
+    pub reason: String,
 }
 
 #[derive(Debug, Deserialize)]

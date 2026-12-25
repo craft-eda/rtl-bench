@@ -61,6 +61,21 @@ resets = ["reset_i"]                     # no input delay on resets
 false_paths = [{ from = "reset_i" }]
 sdc = []                                 # upstream SDC files, unmodified, if any
 
+# Tcl variables that the sdc files read and nothing in them sets. The consumer sets them before it reads the files.
+# With `value`: the value that makes the file take the branches of a synthesis run. Without it: a name of the target
+# library (a library cell, a library, a pin) that the consumer supplies from its kit; `source` says what it stands for.
+[[variant.constraints.tcl]]
+name = "IS_CDC_RUN"
+value = "0"
+source = "chip_earlgrey_asic.sdc:25, :283: 1 selects the constraints of a clock-domain-crossing run; this is a synthesis run"
+
+# A fault of an sdc file, recorded and not edited: a command that does not exist, an object that the design does
+# not have, a name that the synthesis view cannot resolve. `line` is optional; without it the fault is of the whole file.
+[[variant.constraints.defect]]
+file = "constraints/chip_earlgrey_asic.sdc"
+line = 1500
+reason = "what is wrong, with the line or source that shows it"
+
 # Optional: a variant without a simulation view is checked and elaborated, but has no workloads.
 [variant.sim]
 simulator = "verilator"                  # verilator | ghdl
@@ -132,7 +147,7 @@ With `sim.cocotb`, `rtl-bench sim` builds the model once with the cocotb makefil
 `rtl-bench package --version <version> --out <dir>` writes `rtl-bench-v<version>.tar.gz`. Versions are `x.y.z` with an optional SemVer prerelease suffix, for example `0.2.0-rc1`. Omit the leading `v`; build metadata (`+...`) is not supported. It runs `check` first and refuses a git tree that is not clean. The archive holds the tracked files of `designs/`, `docs/`, the tool sources (`rtl-bench/`, `Cargo.toml`, `Cargo.lock`, `flake.nix`, `flake.lock`) and the top-level documents, under the folder `rtl-bench-v<version>/`, plus:
 
 - `VERSION` and `SOURCE_COMMIT` (the git commit),
-- `MANIFEST.toml`: one `[[variant]]` per variant with `id`, `design`, `top`, `licence`, the synthesis file list, include directories, defines, parameters, `single_unit`, `slang_flags`, `frontend_flags`, macros, clocks (with the periods of `period_ps`), resets, constraints and workloads (paths relative to the package root), so a consumer needs no tool. A variant without a simulation view has no `sim` table.
+- `MANIFEST.toml`: one `[[variant]]` per variant with `id`, `design`, `top`, `licence`, the synthesis file list, include directories, defines, parameters, `single_unit`, `slang_flags`, `frontend_flags`, macros, clocks (with the periods of `period_ps`), resets, constraints (`constraints`: the sdc files; `tcl_variables`: name, optional value and source of each Tcl variable; `constraint_defects`: file, optional line and reason) and workloads (paths relative to the package root), so a consumer needs no tool. A variant without a simulation view has no `sim` table.
 
 The bytes depend only on the commit and the version: entries are sorted by path, owner and group are 0, the time of every entry is the commit time, and gzip has no name and no time. A push of a tag `v*` builds the package in CI and attaches it to a GitHub release.
 
@@ -144,4 +159,5 @@ The bytes depend only on the commit and the version: entries are sorted by path,
 - A cocotb variant: `cocotb.dir` is a directory with `<module>.py`, the timescale is valid, and every workload has `tests` (Python names), a `cocotb` pass check with `cases` above 0 and no `image`. Only a cocotb variant has `tests` or the `cocotb` pass check; every other workload has an `image`.
 - `period_ps` has only the keys of open PDKs; a `reference` record has a frequency above 0, a process and a source; a workload has `max_cycles` or `timeout_s`.
 - Every clock that has a period has a `source`, and a variant that sets a delay fraction has a `constraints.source`.
+- A `constraints.tcl` variable has a `source`, is read by some `sdc` file and is set by none; a `constraints.defect` names one of the `sdc` files, a line inside it when it has one, and has a reason.
 - A `reference` design has no files under `src/`.
