@@ -1,0 +1,111 @@
+[design]
+id = "ara"
+name = "Ara"
+description = "RISC-V vector accelerator for the CVA6 core."
+
+# The sources are the unpacked package of the PULP platform benchmarks (`pulp-platform/eda-benchmarks`, see recipe/README.md):
+# the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.
+[source]
+repository = "https://github.com/pulp-platform/ara"
+commit = "ab4158aeeb552a5b6f9aebed7fca0e51aa003534"
+mode = "vendored"
+licence = "SHL-0.51 AND Apache-2.0 AND BSD-3-Clause AND Apache-2.0 WITH SHL-2.0 AND Apache-2.0 WITH SHL-2.1"
+licence_files = [
+  "src/main/LICENSE",
+  "licences/Apache-2.0.txt",
+  "licences/SHL-0.51.txt",
+]
+
+# The package: wrappers (src/variants), stubs (src/support), constraints (constraints/), Slang options and file lists.
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/eda-benchmarks"
+commit = "03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["licences/Apache-2.0.txt", "licences/SHL-0.51.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/apb"
+commit = "77ddf073f194d44b9119949d2421be59789e69ae"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/apb/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/axi"
+commit = "853ede23b2a9837951b74dbdc6d18c3eef5bac7d"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/axi/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/common_cells"
+commit = "c27bce39ebb2e6bae52f60960814a2afca7bd4cb"
+licence = "SHL-0.51 AND Apache-2.0"
+licence_files = ["src/dependencies/common_cells/LICENSE", "licences/Apache-2.0.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cva6"
+commit = "99eac9a649001bdf5b8f9da52e0ca73d5c48db1c"
+licence = "SHL-0.51 AND BSD-3-Clause AND Apache-2.0 AND Apache-2.0 WITH SHL-2.0"
+licence_files = ["src/dependencies/cva6/LICENSE", "src/dependencies/cva6/LICENSE.Berkeley", "src/dependencies/cva6/LICENSE.SiFive", "licences/SHL-2.0.txt"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/cvfpu"
+commit = "e5aa6a01b5bbe1675c3aa8872e1203413ded83d1"
+licence = "Apache-2.0 AND SHL-0.51"
+licence_files = ["src/dependencies/fpnew/LICENSE.apache", "src/dependencies/fpnew/LICENSE.solderpad", "src/dependencies/fpnew/vendor/openc910/LICENSE", "src/dependencies/fpnew/vendor/opene906/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/fpu_div_sqrt_mvp"
+commit = "86e1f558b3c95e91577c41b2fc452c86b04e85ac"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/fpu_div_sqrt_mvp/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/pulp-platform/tech_cells_generic"
+commit = "7968dd6e6180df2c644636bc6d2908a49f2190cf"
+licence = "SHL-0.51"
+licence_files = ["src/dependencies/tech_cells_generic/LICENSE"]
+
+[[source.dependency]]
+repository = "https://github.com/openhwgroup/cv-hpdcache"
+commit = "04de80896981527c34fbbd35d7b1ef787a082d7c"
+licence = "Apache-2.0 WITH SHL-2.1"
+licence_files = ["src/dependencies/cva6/core/cache_subsystem/hpdcache/LICENSE", "licences/Apache-2.0.txt"]
+
+[[variant]]
+id = "default"
+description = "RISC-V vector accelerator."
+
+[variant.synth]
+top = "ara_synth"
+language = "sv-2017"
+files = "variants/default/synth.f"
+include_dirs = [
+  "src/dependencies/axi/include",
+  "src/dependencies/apb/include",
+  "src/dependencies/axi/include",
+  "src/dependencies/common_cells/include",
+  "src/dependencies/cva6/common/local/util",
+  "src/dependencies/cva6/core/cache_subsystem/hpdcache/rtl/include",
+  "src/dependencies/cva6/core/include",
+  "src/main/hardware/include",
+]
+defines = { TARGET_CV64A6_IMAFDCV_SV39 = "", TARGET_EXCLUDE_FIRST_PASS_DECODER = "", TARGET_FLIST = "", TARGET_RTL = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", TARGET_TECH_CELLS_GENERIC_INCLUDE_TC_CLK = "", TARGET_TECH_CELLS_GENERIC_INCLUDE_TC_SRAM = "", NR_LANES = "4", VLEN = "4096", ARIANE_ACCELERATOR_PORT = "1", COMMON_CELLS_ASSERTS_OFF = "", SYNTHESIS = "" }
+# The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
+# also skips the regions between the translate_off and translate_on comments, which slang does only on request.
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
+# The options of the package for its synthesis frontend (`yosys-slang.args`); Slang itself does not have them.
+frontend_flags = ["--ignore-assertions", "--unroll-limit=100000"]
+# Memories kept as macros: the stub of the package declares them as black boxes (there is no behavioural model).
+macros = [
+  { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
+]
+
+[[variant.clock]]
+name = "clk"
+port = "clk_i"
+period_ps = { asap7 = 1000 }
+source = "`create_clock` of constraints/default.asap7.sdc, the SDC of the package for ASAP7."
+
+[variant.constraints]
+resets = ["rst_ni"]
+sdc = ["constraints/default.asap7.sdc"]
