@@ -13,7 +13,7 @@ licence_files = ["src/LICENSE"]
 
 [[variant]]
 id = "default"
-description = "Full NEORV32 processor top (neorv32_top) with its default generic configuration."
+description = "Full NEORV32 processor top (neorv32_top) in the configuration of the upstream testbench: one RV32IMC core with caches, 8 KiB of data memory, debugger, external bus and all peripherals but the random number generator."
 
 # Synthesis top: `neorv32_top` (`src/rtl/core/neorv32_top.vhd`), the exact 54-file list of
 # upstream `rtl/file_list_core.f`, analyzed into library `neorv32`.
@@ -22,6 +22,11 @@ top = "neorv32_top"
 language = "vhdl-2008"
 vhdl_library = "neorv32"
 files = "variants/default/synth.f"
+# The generics that `neorv32_tb` gives to `neorv32_top` with the parameters of `[variant.sim]` below,
+# where they differ from the defaults of `neorv32_top`. The defaults alone switch off every memory,
+# bus and peripheral, and no output depends on the core. `IO_TRNG_EN` stays off (`true` in the
+# testbench): the random number generator is made of ring oscillators, which are combinational loops.
+parameters = { CLOCK_FREQUENCY = "100000000", BOOT_MODE_SELECT = "1", OCD_EN = "true", OCD_NUM_HW_TRIGGERS = "3", OCD_AUTHENTICATION = "true", RISCV_ISA_C = "true", RISCV_ISA_M = "true", RISCV_ISA_U = "true", RISCV_ISA_Zaamo = "true", RISCV_ISA_Zalrsc = "true", RISCV_ISA_Zba = "true", RISCV_ISA_Zbb = "true", RISCV_ISA_Zbc = "true", RISCV_ISA_Zbkb = "true", RISCV_ISA_Zbkc = "true", RISCV_ISA_Zbkx = "true", RISCV_ISA_Zbs = "true", RISCV_ISA_Zcb = "true", RISCV_ISA_Zcmop = "true", RISCV_ISA_Zfinx = "true", RISCV_ISA_Zibi = "true", RISCV_ISA_Zicntr = "true", RISCV_ISA_Zicond = "true", RISCV_ISA_Zihpm = "true", RISCV_ISA_Zimop = "true", RISCV_ISA_Zknd = "true", RISCV_ISA_Zkne = "true", RISCV_ISA_Zknh = "true", RISCV_ISA_Zksed = "true", RISCV_ISA_Zksh = "true", RISCV_ISA_Zmmul = "true", RISCV_ISA_Smcntrpmf = "true", RISCV_ISA_Xcfu = "true", CPU_FAST_MUL_EN = "true", CPU_FAST_SHIFT_EN = "true", PMP_NUM_REGIONS = "5", PMP_TOR_MODE_EN = "true", PMP_NAP_MODE_EN = "true", HPM_NUM_CNTS = "29", DMEM_EN = "true", DMEM_OUTREG_EN = "true", ICACHE_EN = "true", ICACHE_NUM_BLOCKS = "64", DCACHE_EN = "true", DCACHE_NUM_BLOCKS = "32", CACHE_BLOCK_SIZE = "32", SMC_EN = "true", XBUS_EN = "true", XBUS_REGSTAGE_EN = "true", IO_GPIO_NUM = "32", IO_GPIO_DIR_EN = "true", IO_CLINT_EN = "true", IO_UART0_EN = "true", IO_UART0_RX_FIFO = "16", IO_UART0_TX_FIFO = "16", IO_UART1_EN = "true", IO_SPI_EN = "true", IO_SPI_FIFO = "4", IO_SDI_EN = "true", IO_SDI_FIFO = "4", IO_TWI_EN = "true", IO_TWI_FIFO = "8", IO_TWD_EN = "true", IO_TWD_RX_FIFO = "4", IO_TWD_TX_FIFO = "4", IO_PWM_NUM = "8", IO_WDT_EN = "true", IO_CFS_EN = "true", IO_NEOLED_EN = "true", IO_NEOLED_TX_FIFO = "8", IO_GPTMR_NUM = "4", IO_ONEWIRE_EN = "true", IO_ONEWIRE_FIFO = "8", IO_DMA_EN = "true", IO_DMA_DSC_FIFO = "8", IO_SLINK_EN = "true", IO_SLINK_RX_FIFO = "4", IO_TRACEBUF_EN = "true", IO_TRACEBUF_DEPTH = "32" }
 
 # No period and no I/O delays yet. NEORV32 has one global clock input.
 [[variant.clock]]
