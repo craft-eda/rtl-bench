@@ -37,10 +37,10 @@ to a 1024-core system. Each one is pinned, described in one format and checked i
 Download the release and check it:
 
 ```sh
-base=https://github.com/craft-eda/rtl-bench/releases/download/v0.2.0
-curl -LO $base/rtl-bench-v0.2.0.tar.gz -LO $base/SHA256SUMS
+base=https://github.com/craft-eda/rtl-bench/releases/download/v0.2.1
+curl -LO $base/rtl-bench-v0.2.1.tar.gz -LO $base/SHA256SUMS
 sha256sum -c SHA256SUMS
-tar -xzf rtl-bench-v0.2.0.tar.gz
+tar -xzf rtl-bench-v0.2.1.tar.gz
 ```
 
 `MANIFEST.toml` then has one entry per variant, with paths relative to the package. The one of
@@ -171,7 +171,7 @@ cargo run -- check                           # schema, licences, file lists and 
 cargo run -- elaborate vortex.default        # read the synthesis view
 cargo run -- sim vortex.default rv32ui-p-add # run a workload and check that it passes
 cargo run -- table                           # write the tables above
-cargo run -- package --version 0.2.0 --out dist
+cargo run -- package --version 0.2.1 --out dist
 ```
 
 ```
