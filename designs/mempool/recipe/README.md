@@ -45,6 +45,8 @@ The package patches the upstream trees for its flows (`recipe/patches/`, from `p
 
 `variants/<variant>/synth.f` is `variants/<variant>/filelist.f` of the package without its `+incdir+` and `+define+` lines, with the paths from the root of the design (`../../main/x` becomes `src/main/x`, a file next to the list becomes `src/variants/<variant>/x`). The `+incdir+` lines are `include_dirs`, the `+define+` lines are `defines`, in the order of the list. `yosys-slang.args` is `frontend_flags`. `--compat=vcs` and `--allow-use-before-declare` are the options that `common/yosys.tcl` of the package passes to Slang for every variant (`slang_flags`); the others of that command (`--compat-mode`, `--best-effort-hierarchy`, `--error-limit`) only configure the Yosys plug-in. The top of each variant is its `TOP` in `targets.mk` of the package.
 
+Four defines are not in the list of the package: `XPULPIMG`, `ZFINX`, `ZQUARTERINX` and `XDIVSQRT`. The makefile of MemPool (`hardware/Makefile`) always passes them, and without them `snitch_pkg` sets the parameters of the same names to `1'bX`, which a `bit` holds as 0: the cores then have no FPU and no DSP unit. The values are the defaults of `config/config.mk` at the upstream commit (`xpulpimg`, `zfinx`, `zquarterinx`, `xDivSqrt`), which no configuration of the three variants overrides.
+
 The clock names, ports and periods are the `create_clock` commands of the ASAP7 SDC of the package (`constraints/<variant>.asap7.sdc`, unmodified). The package README calls them approximate synthesis targets, not measured frequencies. `resets` are the reset inputs that the SDC excludes from timing (`set_false_path -from`). The SDC is listed in `sdc`; no I/O delay fraction is given, because the SDC sets its own delays.
 
 ## Left out
