@@ -156,6 +156,8 @@ struct KitReplaceEntry {
     file: String,
     with: String,
     cells: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    replaces_macros: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -283,6 +285,7 @@ fn variant_entry(l: &Loaded, v: &Variant) -> VariantEntry {
                         file: p(&r.file),
                         with: p(&r.with),
                         cells: r.cells.clone(),
+                        replaces_macros: r.replaces_macros.clone(),
                     })
                     .collect(),
             })
