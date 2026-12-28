@@ -202,8 +202,8 @@ pub struct Kit {
     /// A file (`kits/<name>/...`) that declares every library cell of the replacements as a
     /// module without a body, with the pins of the cell. A consumer that reads the cells from
     /// the library of the kit binds each to the cell of the same name; it adds this file after
-    /// the synthesis list.
-    pub cells_file: String,
+    /// the synthesis list. Without library cells in any replacement there is none.
+    pub cells_file: Option<String>,
     #[serde(default)]
     pub replace: Vec<KitReplace>,
 }
@@ -218,6 +218,9 @@ pub struct KitReplace {
     /// the same modules, parameters and ports.
     pub with: String,
     /// Library cells that the file instantiates; the `cells_file` of the kit declares each.
+    /// Empty when the file instantiates none and itself declares the module of the replaced file
+    /// (a black box of the same name, with the ports and without a body).
+    #[serde(default)]
     pub cells: Vec<String>,
     /// Why the stand-in of the upstream file does not do, and how the cell stands for it.
     pub reason: String,

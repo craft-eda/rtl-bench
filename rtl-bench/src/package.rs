@@ -147,7 +147,8 @@ struct VariantEntry {
 #[derive(Serialize)]
 struct KitEntry {
     kit: String,
-    cells_file: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cells_file: Option<String>,
     replace: Vec<KitReplaceEntry>,
 }
 
@@ -277,7 +278,7 @@ fn variant_entry(l: &Loaded, v: &Variant) -> VariantEntry {
             .iter()
             .map(|k| KitEntry {
                 kit: k.name.clone(),
-                cells_file: p(&k.cells_file),
+                cells_file: k.cells_file.as_ref().map(p),
                 replace: k
                     .replace
                     .iter()

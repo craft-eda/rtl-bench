@@ -117,7 +117,7 @@ pub fn synth_files(dir: &Path, v: &Variant, kit: Option<&str>) -> Result<Vec<Str
                 .map_or(f, |r| r.with.clone())
         })
         .collect();
-    files.push(k.cells_file.clone());
+    files.extend(k.cells_file.clone());
     Ok(files)
 }
 

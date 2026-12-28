@@ -50,12 +50,12 @@ macros = [{ module = "bsg_mem_1rw_sync_mask_write_bit*", model = "src/basejump_s
 # `kits/<name>/` of the design directory, with the same modules, parameters and ports as the file they replace.
 [[variant.synth.kit]]
 name = "sky130"                          # one of the open PDKs of `period_ps`, once for each variant
-cells_file = "kits/sky130/cells.v"       # declares every library cell of the kit as a module without a body, with the pins of the cell (no supply pins)
+cells_file = "kits/sky130/cells.v"       # optional: declares every library cell of the kit as a module without a body, with the pins of the cell (no supply pins); needed as soon as a row has `cells`
 
 [[variant.synth.kit.replace]]
 file = "src/main/vlibs/CKLNQD12.v"       # a file of the synthesis list
 with = "kits/sky130/CKLNQD12.v"          # not in the synthesis list
-cells = ["sky130_fd_sc_hd__dlclkp_1"]    # the library cells that the file instantiates; `cells_file` declares each
+cells = ["sky130_fd_sc_hd__dlclkp_1"]    # the library cells that the file instantiates; `cells_file` declares each. Empty (omitted) when it instantiates none: the file then declares the module of the replaced file itself, named as that file, as a black box (the ports and no body)
 reason = "the model is a flop and an AND, the cell is the latch clock gate"
 
 [[variant.clock]]
@@ -178,7 +178,7 @@ The bytes depend only on the commit and the version: entries are sorted by path,
 - Every file under `src/` is listed by some view or by `recipe/unused.txt` (`<path> <reason>` per line). A view lists a file by its file lists, `macros`, `support`, `sdc`, workload `image` and `sources`, licence files, or by being directly in one of its `include_dirs`.
 - `licence` matches the licence files: an `SPDX-License-Identifier:` line in a licence file decides; without one, the text of Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC and MulanPSL-2.0 is recognised. A vendored design without a licence file is an error. For an expression with `AND`, `OR` or `WITH`, every part must be stated by some licence file (`A WITH B`: by a line with exactly that expression, or by the texts of A and B); a source file that carries the notice can serve as the licence file of `MIT`. The `licence` of `[source]` covers everything vendored: every part of every dependency licence must be a part of it, and the licence files of the dependencies count as its licence files.
 - A cocotb variant: `cocotb.dir` is a directory with `<module>.py`, the timescale is valid, and every workload has `tests` (Python names), a `cocotb` pass check with `cases` above 0 and no `image`. Only a cocotb variant has `tests` or the `cocotb` pass check; every other workload has an `image`.
-- A kit is an open PDK, once for each variant, and replaces at least one file. Each `file` is in the synthesis list, once; `with` and `cells_file` exist under `kits/<name>/`, and `with` is not in the list. Every cell named in `cells` is declared in `cells_file`; a replacement has a reason.
+- A kit is an open PDK, once for each variant, and replaces at least one file. Each `file` is in the synthesis list, once; `with` and `cells_file` exist under `kits/<name>/`, and `with` is not in the list. Every cell named in `cells` is declared in `cells_file`, which a kit with cells has; a row without `cells` has a `with` file that declares the module named as the stem of `file`; a replacement has a reason.
 - `period_ps` has only the keys of open PDKs; a `reference` record has a frequency above 0, a process and a source; a workload has `max_cycles` or `timeout_s`.
 - Every clock that has a period has a `source`, and a variant that sets a delay fraction has a `constraints.source`.
 - A `constraints.tcl` variable has a `source`, is read by some `sdc` file and is set by none; a `constraints.defect` names one of the `sdc` files, a line inside it when it has one, and has a reason.

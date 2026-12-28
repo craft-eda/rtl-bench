@@ -205,13 +205,17 @@ pub fn check_design(l: &Loaded) -> Vec<String> {
             }
             let mut files_seen = BTreeSet::new();
             let prefix = format!("kits/{}/", k.name);
-            let declared = kit_file(
-                &mut e,
-                dir,
-                &format!("{kk}.cells_file"),
-                &k.cells_file,
-                &prefix,
-            );
+            let declared = k
+                .cells_file
+                .as_ref()
+                .and_then(|cf| kit_file(&mut e, dir, &format!("{kk}.cells_file"), cf, &prefix));
+            let cells_file = k.cells_file.as_deref().unwrap_or("");
+            if k.cells_file.is_none() && k.replace.iter().any(|r| !r.cells.is_empty()) {
+                e.add(
+                    &format!("{kk}.cells_file"),
+                    "a kit with library cells needs a `cells_file` that declares them",
+                );
+            }
             for (ri, r) in k.replace.iter().enumerate() {
                 let rk = format!("{kk}.replace[{ri}]");
                 if !synth.iter().any(|f| norm(f) == norm(&r.file)) {
@@ -226,9 +230,8 @@ pub fn check_design(l: &Loaded) -> Vec<String> {
                         format!("`{}` is replaced twice", r.file),
                     );
                 }
-                if kit_file(&mut e, dir, &format!("{rk}.with"), &r.with, &prefix).is_some()
-                    && synth.iter().any(|f| norm(f) == norm(&r.with))
-                {
+                let with_text = kit_file(&mut e, dir, &format!("{rk}.with"), &r.with, &prefix);
+                if with_text.is_some() && synth.iter().any(|f| norm(f) == norm(&r.with)) {
                     e.add(
                         &format!("{rk}.with"),
                         format!("`{}` is in the synthesis list as well", r.with),
@@ -236,21 +239,31 @@ pub fn check_design(l: &Loaded) -> Vec<String> {
                 }
                 if let Some(text) = &declared {
                     for c in &r.cells {
-                        if !text.contains(&format!("module {c} "))
-                            && !text.contains(&format!("module {c}("))
-                        {
+                        if !declares_module(text, c) {
                             e.add(
                                 &format!("{rk}.cells"),
-                                format!("`{}` does not declare the cell `{c}`", k.cells_file),
+                                format!("`{cells_file}` does not declare the cell `{c}`"),
                             );
                         }
                     }
                 }
                 if r.cells.is_empty() {
-                    e.add(
-                        &format!("{rk}.cells"),
-                        "name the library cells the file instantiates",
-                    );
+                    // no library cell: the file is a black box of the replaced module itself
+                    let stem = Path::new(&r.file)
+                        .file_stem()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("");
+                    if let Some(text) = &with_text {
+                        if !declares_module(text, stem) {
+                            e.add(
+                                &format!("{rk}.cells"),
+                                format!(
+                                    "without `cells`, `{}` must declare the module `{stem}` itself",
+                                    r.with
+                                ),
+                            );
+                        }
+                    }
                 }
                 if r.reason.trim().is_empty() {
                     e.add(&format!("{rk}.reason"), "every replacement needs a reason");
@@ -756,6 +769,11 @@ fn check_sdc_records(e: &mut Errors, dir: &Path, kk: &str, c: &crate::schema::Co
     }
 }
 
+fn declares_module(text: &str, name: &str) -> bool {
+    regex::Regex::new(&format!(r"\bmodule\s+{}\b", regex::escape(name)))
+        .is_ok_and(|re| re.is_match(text))
+}
+
 /// A file of a kit: relative, under `kits/<name>/`, and present. Returns its text.
 fn kit_file(e: &mut Errors, dir: &Path, key: &str, p: &str, prefix: &str) -> Option<String> {
     if !path_ok(e, key, p) {
@@ -1109,6 +1127,37 @@ timeout_s = 60
             let errs = run(&t);
             assert!(errs.iter().any(|m| m.contains(msg)), "{msg}: {errs:?}");
         }
+    }
+
+    #[test]
+    fn a_kit_row_without_cells_must_declare_the_replaced_module() {
+        // no library cell: no cells_file, and the file is a black box of the module `top`
+        let bb = "[[variant.synth.kit]]\nname = \"sky130\"\n\
+            [[variant.synth.kit.replace]]\nfile = \"src/top.sv\"\nwith = \"kits/sky130/top.sv\"\nreason = \"r\"\n";
+        let t = good();
+        with_kit(&t, bb);
+        assert_eq!(run(&t), Vec::<String>::new());
+        // a file that declares another module is refused
+        let d = t.path().join("designs/demo");
+        fs::write(
+            d.join("kits/sky130/top.sv"),
+            "module other(input a);\nendmodule\n",
+        )
+        .unwrap();
+        let errs = run(&t);
+        assert!(
+            errs.iter()
+                .any(|m| m.contains("must declare the module `top` itself")),
+            "{errs:?}"
+        );
+        // cells without a cells_file are refused
+        let t = good();
+        with_kit(&t, &bb.replace("reason", "cells = [\"c\"]\nreason"));
+        let errs = run(&t);
+        assert!(
+            errs.iter().any(|m| m.contains("needs a `cells_file`")),
+            "{errs:?}"
+        );
     }
 
     #[test]
