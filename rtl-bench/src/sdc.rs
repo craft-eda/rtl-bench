@@ -39,15 +39,22 @@ pub fn generate(full_id: &str, v: &Variant, technology: &str) -> Result<String, 
         out += &format!("# upstream SDC, not applied here: {f}\n");
     }
     for (clk, p) in v.clock.iter().zip(&periods) {
-        match &clk.port {
-            Some(port) => {
+        match (&clk.port, &clk.pin) {
+            (Some(_), Some(pin)) => {
+                out += &format!(
+                    "create_clock -name {} -period {} [get_pins {pin}]\n",
+                    clk.name,
+                    ns(*p)
+                )
+            }
+            (Some(port), None) => {
                 out += &format!(
                     "create_clock -name {} -period {} [get_ports {port}]\n",
                     clk.name,
                     ns(*p)
                 )
             }
-            None => out += &format!("create_clock -name {} -period {}\n", clk.name, ns(*p)),
+            (None, _) => out += &format!("create_clock -name {} -period {}\n", clk.name, ns(*p)),
         }
     }
     // The first clock launches the inputs and captures the outputs.
@@ -195,6 +202,19 @@ dut = "tb.dut"
         let s = generate("d.v", &v, "asap7").unwrap();
         assert!(s.contains("create_clock -name clk -period 1.5\n"), "{s}");
         assert!(!s.contains("get_ports clk_i"), "{s}");
+    }
+
+    #[test]
+    fn clock_on_a_pin_uses_get_pins_and_its_port_gets_no_input_delay() {
+        let mut v = variant(1500, 0.2);
+        v.clock[0].pin = Some("iocell_clk/i".into());
+        let s = generate("d.v", &v, "asap7").unwrap();
+        assert!(
+            s.contains("create_clock -name clk -period 1.5 [get_pins iocell_clk/i]\n"),
+            "{s}"
+        );
+        assert!(!s.contains("get_ports clk_i]\ncreate"), "{s}");
+        assert!(s.contains("{clk_i rst_i}"), "{s}");
     }
 
     #[test]

@@ -272,6 +272,17 @@ pub fn check_design(l: &Loaded) -> Vec<String> {
         }
         for (ci, c) in v.clock.iter().enumerate() {
             let ck = format!("{vk}.clock[{ci}]");
+            if let Some(pin) = &c.pin {
+                if c.port.is_none() {
+                    e.add(
+                        &format!("{ck}.pin"),
+                        "a clock on a pin names its port as well",
+                    );
+                }
+                if !pin.contains('/') || pin.starts_with('/') || pin.ends_with('/') {
+                    e.add(&format!("{ck}.pin"), "must be `<instance>/<pin>`");
+                }
+            }
             if !c.period_ps.is_empty() && c.source.trim().is_empty() {
                 e.add(&format!("{ck}.source"), "every clock period needs a source");
             }

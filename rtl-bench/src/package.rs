@@ -188,6 +188,8 @@ struct ClockEntry {
     name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     port: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pin: Option<String>,
     /// Technology to period in picoseconds, as in design.toml; empty when none is published.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     period_ps: BTreeMap<String, f64>,
@@ -296,6 +298,7 @@ fn variant_entry(l: &Loaded, v: &Variant) -> VariantEntry {
             .map(|c| ClockEntry {
                 name: c.name.clone(),
                 port: c.port.clone(),
+                pin: c.pin.clone(),
                 period_ps: c.period_ps.clone(),
                 reference: c
                     .reference

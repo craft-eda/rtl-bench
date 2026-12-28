@@ -240,6 +240,10 @@ pub struct Clock {
     pub name: String,
     /// The input port of the clock; without it the clock is virtual (a block without a clock input).
     pub port: Option<String>,
+    /// A pin of the netlist, `<instance>/<pin>`, that the clock is defined on instead of the port,
+    /// for a clock that enters through a pad cell: the core-side output of the pad. The port stays
+    /// the name of the chip input (no input delay on it).
+    pub pin: Option<String>,
     /// Technology name to period in picoseconds. Empty until a period is decided.
     #[serde(default)]
     pub period_ps: BTreeMap<String, f64>,

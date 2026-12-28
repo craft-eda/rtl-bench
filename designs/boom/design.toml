@@ -148,10 +148,12 @@ port = "clock_uncore"
 [[variant.clock]]
 name = "jtag_tck"
 port = "jtag_TCK"
+pin = "iocell_jtag_TCK/i"
 
 [[variant.clock]]
 name = "serial_tl_clk"
 port = "serial_tl_0_clock_in"
+pin = "iocell_serial_tl_0_clock_in/i"
 
 [variant.constraints]
 resets = ["reset_io"]

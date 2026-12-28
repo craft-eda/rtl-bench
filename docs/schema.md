@@ -62,6 +62,7 @@ reason = "the model is a flop and an AND, the cell is the latch clock gate"
 [[variant.clock]]
 name = "core_clk"
 port = "clk_i"                           # optional: without it the clock is virtual (a block without a clock input)
+pin = "iocell_clk/i"                     # optional, needs `port`: the clock is defined on this pin (`<instance>/<pin>`) instead of the port, for a clock that enters through a pad cell: its core-side output; `port` stays the chip input, without input delay
 period_ps = { asap7 = 1000, sky130 = 10000 }   # optional, picoseconds (decimals allowed); keys: asap7, sky130, gf180mcu, ihp-sg13g2, freepdk45 (docs/constraints.md)
 source = "docs/constraints.md, rule 2: the 1 GHz figure of the upstream paper for these PDKs, page 3"
 
