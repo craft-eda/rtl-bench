@@ -44,6 +44,20 @@ parameters = { }                         # top-level parameter overrides
 # (or, when there is none, the file that declares the module as a black box).
 macros = [{ module = "bsg_mem_1rw_sync_mask_write_bit*", model = "src/basejump_stl/bsg_mem/bsg_mem_1rw_sync_mask_write_bit.sv" }]
 
+# Optional, one table for each open PDK: files of the synthesis list that this kit reads in place of the upstream file.
+# For a stand-in model of a foundry cell (a model that is not the function of the cell, such as a latch clock gate written
+# as a flop) the kit instantiates the cell of the open library. Upstream files stay as they are; the files of the kit are in
+# `kits/<name>/` of the design directory, with the same modules, parameters and ports as the file they replace.
+[[variant.synth.kit]]
+name = "sky130"                          # one of the open PDKs of `period_ps`, once for each variant
+cells_file = "kits/sky130/cells.v"       # declares every library cell of the kit as a module without a body, with the pins of the cell (no supply pins)
+
+[[variant.synth.kit.replace]]
+file = "src/main/vlibs/CKLNQD12.v"       # a file of the synthesis list
+with = "kits/sky130/CKLNQD12.v"          # not in the synthesis list
+cells = ["sky130_fd_sc_hd__dlclkp_1"]    # the library cells that the file instantiates; `cells_file` declares each
+reason = "the model is a flop and an AND, the cell is the latch clock gate"
+
 [[variant.clock]]
 name = "core_clk"
 port = "clk_i"                           # optional: without it the clock is virtual (a block without a clock input)
@@ -149,9 +163,13 @@ With `sim.cocotb`, `rtl-bench sim` builds the model once with the cocotb makefil
 `rtl-bench package --version <version> --out <dir>` writes `rtl-bench-v<version>.tar.gz`. Versions are `x.y.z` with an optional SemVer prerelease suffix, for example `0.2.0-rc1`. Omit the leading `v`; build metadata (`+...`) is not supported. It runs `check` first and refuses a git tree that is not clean. The archive holds the tracked files of `designs/`, `docs/`, the tool sources (`rtl-bench/`, `Cargo.toml`, `Cargo.lock`, `flake.nix`, `flake.lock`) and the top-level documents, under the folder `rtl-bench-v<version>/`, plus:
 
 - `VERSION` and `SOURCE_COMMIT` (the git commit),
-- `MANIFEST.toml`: one `[[variant]]` per variant with `id`, `design`, `top`, `licence`, the synthesis file list, include directories, defines, parameters, `single_unit`, `slang_flags`, `frontend_flags`, macros, clocks (with the periods of `period_ps` and the frequencies and processes of `reference`), resets, constraints (`constraints`: the sdc files; `tcl_variables`: name, optional value and source of each Tcl variable; `constraint_defects`: file, optional line and reason) and workloads (paths relative to the package root), so a consumer needs no tool. A variant without a simulation view has no `sim` table.
+- `MANIFEST.toml`: one `[[variant]]` per variant with `id`, `design`, `top`, `licence`, the synthesis file list, include directories, defines, parameters, `single_unit`, `slang_flags`, `frontend_flags`, macros, kits (for each open PDK: `kit`, `cells_file` and the `replace` rows with `file`, `with` and `cells`, as for `synthesis_files`), clocks (with the periods of `period_ps` and the frequencies and processes of `reference`), resets, constraints (`constraints`: the sdc files; `tcl_variables`: name, optional value and source of each Tcl variable; `constraint_defects`: file, optional line and reason) and workloads (paths relative to the package root), so a consumer needs no tool. A variant without a simulation view has no `sim` table.
 
 The bytes depend only on the commit and the version: entries are sorted by path, owner and group are 0, the time of every entry is the commit time, and gzip has no name and no time. A push of a tag `v*` builds the package in CI and attaches it to a GitHub release.
+
+## Kit views
+
+`rtl-bench elaborate <design.variant> --kit <name>` reads the synthesis list with every `file` of the kit swapped for its `with`, in the same place, and the `cells_file` last. A consumer does the same. It binds each module of `cells_file` to the library cell of the same name (a black box with the pins of the cell); the other files and the order stay. Without a kit the list is the one of `synthesis_files`.
 
 ## Rules checked by `rtl-bench check`
 
@@ -159,6 +177,7 @@ The bytes depend only on the commit and the version: entries are sorted by path,
 - Every file under `src/` is listed by some view or by `recipe/unused.txt` (`<path> <reason>` per line). A view lists a file by its file lists, `macros`, `support`, `sdc`, workload `image` and `sources`, licence files, or by being directly in one of its `include_dirs`.
 - `licence` matches the licence files: an `SPDX-License-Identifier:` line in a licence file decides; without one, the text of Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC and MulanPSL-2.0 is recognised. A vendored design without a licence file is an error. For an expression with `AND`, `OR` or `WITH`, every part must be stated by some licence file (`A WITH B`: by a line with exactly that expression, or by the texts of A and B); a source file that carries the notice can serve as the licence file of `MIT`. The `licence` of `[source]` covers everything vendored: every part of every dependency licence must be a part of it, and the licence files of the dependencies count as its licence files.
 - A cocotb variant: `cocotb.dir` is a directory with `<module>.py`, the timescale is valid, and every workload has `tests` (Python names), a `cocotb` pass check with `cases` above 0 and no `image`. Only a cocotb variant has `tests` or the `cocotb` pass check; every other workload has an `image`.
+- A kit is an open PDK, once for each variant, and replaces at least one file. Each `file` is in the synthesis list, once; `with` and `cells_file` exist under `kits/<name>/`, and `with` is not in the list. Every cell named in `cells` is declared in `cells_file`; a replacement has a reason.
 - `period_ps` has only the keys of open PDKs; a `reference` record has a frequency above 0, a process and a source; a workload has `max_cycles` or `timeout_s`.
 - Every clock that has a period has a `source`, and a variant that sets a delay fraction has a `constraints.source`.
 - A `constraints.tcl` variable has a `source`, is read by some `sdc` file and is set by none; a `constraints.defect` names one of the `sdc` files, a line inside it when it has one, and has a reason.

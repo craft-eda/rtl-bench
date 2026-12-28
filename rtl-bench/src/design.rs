@@ -95,6 +95,32 @@ pub fn read_list(dir: &Path, rel: &str) -> Result<Vec<String>, String> {
         .collect())
 }
 
+/// The synthesis list of a variant. With a kit, the files that the kit replaces are swapped for
+/// their replacements, in place, and the cell declarations of the kit come last.
+pub fn synth_files(dir: &Path, v: &Variant, kit: Option<&str>) -> Result<Vec<String>, String> {
+    let files = read_list(dir, &v.synth.files)?;
+    let Some(name) = kit else {
+        return Ok(files);
+    };
+    let k = v
+        .synth
+        .kit
+        .iter()
+        .find(|k| k.name == name)
+        .ok_or_else(|| format!("the variant has no kit `{name}`"))?;
+    let mut files: Vec<String> = files
+        .into_iter()
+        .map(|f| {
+            k.replace
+                .iter()
+                .find(|r| r.file == f)
+                .map_or(f, |r| r.with.clone())
+        })
+        .collect();
+    files.push(k.cells_file.clone());
+    Ok(files)
+}
+
 /// The compilation list of a variant's simulation: synthesis files without the
 /// excluded ones, then the simulation files.
 pub fn sim_files(dir: &Path, v: &Variant) -> Result<Vec<String>, String> {

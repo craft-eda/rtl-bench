@@ -188,6 +188,39 @@ pub struct Synth {
     /// Further GHDL options for `rtl-bench elaborate`, with the reason in a comment.
     #[serde(default)]
     pub ghdl_flags: Vec<String>,
+    /// Per-kit replacements of files of the synthesis list (library cells instead of stand-in models).
+    #[serde(default)]
+    pub kit: Vec<Kit>,
+}
+
+/// The synthesis view of one open PDK: the files of the list that it replaces.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Kit {
+    /// The PDK, one of the open PDKs of `period_ps`.
+    pub name: String,
+    /// A file (`kits/<name>/...`) that declares every library cell of the replacements as a
+    /// module without a body, with the pins of the cell. A consumer that reads the cells from
+    /// the library of the kit binds each to the cell of the same name; it adds this file after
+    /// the synthesis list.
+    pub cells_file: String,
+    #[serde(default)]
+    pub replace: Vec<KitReplace>,
+}
+
+/// A file of the synthesis list that a kit reads in place of the upstream file.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KitReplace {
+    /// The upstream file, as the synthesis list names it.
+    pub file: String,
+    /// The file of this repository (`kits/<name>/...`, not under `src/`) that stands for it:
+    /// the same modules, parameters and ports.
+    pub with: String,
+    /// Library cells that the file instantiates; the `cells_file` of the kit declares each.
+    pub cells: Vec<String>,
+    /// Why the stand-in of the upstream file does not do, and how the cell stands for it.
+    pub reason: String,
 }
 
 #[derive(Debug, Deserialize)]

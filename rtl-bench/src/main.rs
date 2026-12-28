@@ -12,7 +12,7 @@ use std::process::ExitCode;
 const USAGE: &str = "usage:
   rtl-bench check
   rtl-bench sim <design.variant> <workload>
-  rtl-bench elaborate <design.variant>
+  rtl-bench elaborate <design.variant> [--kit <name>]
   rtl-bench sdc <design.variant> --technology <name>
   rtl-bench table
   rtl-bench package --version <version> --out <dir>  (x.y.z or x.y.z-<prerelease>)";
@@ -39,7 +39,8 @@ fn main() -> ExitCode {
             println!("{}", o.message);
             o.passed
         }),
-        ["elaborate", id] => sim::elaborate(&root, id),
+        ["elaborate", id] => sim::elaborate(&root, id, None),
+        ["elaborate", id, "--kit", kit] => sim::elaborate(&root, id, Some(kit)),
         ["sdc", id, "--technology", tech] => design::find_variant(&root, id)
             .and_then(|(l, i)| sdc::generate(id, &l.file.variant[i], tech))
             .map(|s| {

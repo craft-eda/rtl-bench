@@ -855,13 +855,16 @@ pub fn run_workload(root: &Path, full_id: &str, workload: &str) -> Result<Outcom
 }
 
 /// Run slang (SystemVerilog/Verilog) or GHDL (VHDL) on the synthesis view. Returns whether it succeeded.
-pub fn elaborate(root: &Path, full_id: &str) -> Result<bool, String> {
+pub fn elaborate(root: &Path, full_id: &str, kit: Option<&str>) -> Result<bool, String> {
     let (l, vi) = find_variant(root, full_id)?;
     let v = &l.file.variant[vi];
     if let Some(std) = v.synth.language.ghdl_std() {
+        if kit.is_some() {
+            return Err("a kit view is for Verilog and SystemVerilog variants".into());
+        }
         return elaborate_ghdl(root, &l, v, full_id, std);
     }
-    let files = read_list(&l.dir, &v.synth.files)?;
+    let files = crate::design::synth_files(&l.dir, v, kit)?;
     let mut cmd = Command::new("slang");
     cmd.current_dir(&l.dir).args(["--top", &v.synth.top]);
     if v.synth.single_unit {

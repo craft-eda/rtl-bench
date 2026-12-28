@@ -129,6 +129,8 @@ struct VariantEntry {
     slang_flags: Vec<String>,
     frontend_flags: Vec<String>,
     macros: Vec<MacroEntry>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    kits: Vec<KitEntry>,
     clocks: Vec<ClockEntry>,
     resets: Vec<String>,
     constraints: Vec<String>,
@@ -139,6 +141,21 @@ struct VariantEntry {
     #[serde(skip_serializing_if = "Option::is_none")]
     sim: Option<SimEntry>,
     workloads: Vec<WorkloadEntry>,
+}
+
+/// The synthesis view of one open PDK: files of `synthesis_files` read in place of the upstream ones.
+#[derive(Serialize)]
+struct KitEntry {
+    kit: String,
+    cells_file: String,
+    replace: Vec<KitReplaceEntry>,
+}
+
+#[derive(Serialize)]
+struct KitReplaceEntry {
+    file: String,
+    with: String,
+    cells: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -250,6 +267,24 @@ fn variant_entry(l: &Loaded, v: &Variant) -> VariantEntry {
             .map(|m| MacroEntry {
                 module: m.module.clone(),
                 model: p(&m.model),
+            })
+            .collect(),
+        kits: v
+            .synth
+            .kit
+            .iter()
+            .map(|k| KitEntry {
+                kit: k.name.clone(),
+                cells_file: p(&k.cells_file),
+                replace: k
+                    .replace
+                    .iter()
+                    .map(|r| KitReplaceEntry {
+                        file: p(&r.file),
+                        with: p(&r.with),
+                        cells: r.cells.clone(),
+                    })
+                    .collect(),
             })
             .collect(),
         clocks: v

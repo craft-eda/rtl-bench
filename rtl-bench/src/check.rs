@@ -183,6 +183,81 @@ pub fn check_design(l: &Loaded) -> Vec<String> {
             );
         }
 
+        // kit views: replacements of files of the synthesis list
+        let mut kits_seen = BTreeSet::new();
+        for (ki, k) in v.synth.kit.iter().enumerate() {
+            let kk = format!("{sk}.kit[{ki}]");
+            if !OPEN_PDKS.contains(&k.name.as_str()) {
+                e.add(
+                    &format!("{kk}.name"),
+                    format!(
+                        "`{}` is not an open PDK; the keys are {}",
+                        k.name,
+                        OPEN_PDKS.join(", ")
+                    ),
+                );
+            }
+            if !kits_seen.insert(&k.name) {
+                e.add(&format!("{kk}.name"), format!("`{}` is used twice", k.name));
+            }
+            if k.replace.is_empty() {
+                e.add(&format!("{kk}.replace"), "a kit replaces at least one file");
+            }
+            let mut files_seen = BTreeSet::new();
+            let prefix = format!("kits/{}/", k.name);
+            let declared = kit_file(
+                &mut e,
+                dir,
+                &format!("{kk}.cells_file"),
+                &k.cells_file,
+                &prefix,
+            );
+            for (ri, r) in k.replace.iter().enumerate() {
+                let rk = format!("{kk}.replace[{ri}]");
+                if !synth.iter().any(|f| norm(f) == norm(&r.file)) {
+                    e.add(
+                        &format!("{rk}.file"),
+                        format!("`{}` is not in `{}`", r.file, v.synth.files),
+                    );
+                }
+                if !files_seen.insert(norm(&r.file)) {
+                    e.add(
+                        &format!("{rk}.file"),
+                        format!("`{}` is replaced twice", r.file),
+                    );
+                }
+                if kit_file(&mut e, dir, &format!("{rk}.with"), &r.with, &prefix).is_some()
+                    && synth.iter().any(|f| norm(f) == norm(&r.with))
+                {
+                    e.add(
+                        &format!("{rk}.with"),
+                        format!("`{}` is in the synthesis list as well", r.with),
+                    );
+                }
+                if let Some(text) = &declared {
+                    for c in &r.cells {
+                        if !text.contains(&format!("module {c} "))
+                            && !text.contains(&format!("module {c}("))
+                        {
+                            e.add(
+                                &format!("{rk}.cells"),
+                                format!("`{}` does not declare the cell `{c}`", k.cells_file),
+                            );
+                        }
+                    }
+                }
+                if r.cells.is_empty() {
+                    e.add(
+                        &format!("{rk}.cells"),
+                        "name the library cells the file instantiates",
+                    );
+                }
+                if r.reason.trim().is_empty() {
+                    e.add(&format!("{rk}.reason"), "every replacement needs a reason");
+                }
+            }
+        }
+
         // clocks and constraints
         if v.clock.is_empty() {
             e.add(&format!("{vk}.clock"), "a variant needs at least one clock");
@@ -670,6 +745,24 @@ fn check_sdc_records(e: &mut Errors, dir: &Path, kk: &str, c: &crate::schema::Co
     }
 }
 
+/// A file of a kit: relative, under `kits/<name>/`, and present. Returns its text.
+fn kit_file(e: &mut Errors, dir: &Path, key: &str, p: &str, prefix: &str) -> Option<String> {
+    if !path_ok(e, key, p) {
+        return None;
+    }
+    if !norm(p).starts_with(prefix) {
+        e.add(key, format!("`{p}` must be a file under `{prefix}`"));
+        return None;
+    }
+    match read_text(dir, p) {
+        Ok(t) => Some(t),
+        Err(_) => {
+            e.add(key, format!("`{p}` does not exist"));
+            None
+        }
+    }
+}
+
 fn exists(e: &mut Errors, dir: &Path, key: &str, p: &str, listed: &mut BTreeSet<String>) {
     if !path_ok(e, key, p) {
         return;
@@ -942,6 +1035,83 @@ timeout_s = 60
     fn good_design_passes() {
         let t = good();
         assert_eq!(run(&t), Vec::<String>::new());
+    }
+
+    fn with_kit(t: &TempDir, kit: &str) {
+        let d = t.path().join("designs/demo");
+        fs::create_dir_all(d.join("kits/sky130")).unwrap();
+        fs::write(d.join("kits/sky130/top.sv"), "module top; endmodule").unwrap();
+        fs::write(
+            d.join("kits/sky130/cells.v"),
+            "module sky130_fd_sc_hd__dlclkp_1 (CLK, GATE, GCLK);\nendmodule\n",
+        )
+        .unwrap();
+        let p = d.join("design.toml");
+        let s = fs::read_to_string(&p).unwrap();
+        fs::write(p, format!("{s}\n{kit}")).unwrap();
+    }
+
+    const KIT: &str =
+        "[[variant.synth.kit]]\nname = \"sky130\"\ncells_file = \"kits/sky130/cells.v\"\n\
+        [[variant.synth.kit.replace]]\nfile = \"src/top.sv\"\nwith = \"kits/sky130/top.sv\"\n\
+        cells = [\"sky130_fd_sc_hd__dlclkp_1\"]\nreason = \"r\"\n";
+
+    #[test]
+    fn a_kit_replacement_is_checked() {
+        // the sections of the variant come last in GOOD, so the kit rows are appended to it
+        let t = good();
+        with_kit(&t, KIT);
+        let errs = run(&t);
+        // `[[variant.synth.kit]]` after `[[variant.sim.workload]]` is still a key of the synth table
+        assert_eq!(errs, Vec::<String>::new());
+
+        for (from, to, msg) in [
+            (
+                "name = \"sky130\"",
+                "name = \"tsmc\"",
+                "`tsmc` is not an open PDK",
+            ),
+            (
+                "file = \"src/top.sv\"",
+                "file = \"src/tb.sv\"",
+                "`src/tb.sv` is not in `v/synth.f`",
+            ),
+            (
+                "with = \"kits/sky130/top.sv\"",
+                "with = \"kits/sky130/none.sv\"",
+                "`kits/sky130/none.sv` does not exist",
+            ),
+            (
+                "with = \"kits/sky130/top.sv\"",
+                "with = \"src/top.sv\"",
+                "must be a file under `kits/sky130/`",
+            ),
+            (
+                "sky130_fd_sc_hd__dlclkp_1\"]",
+                "sky130_fd_sc_hd__other\"]",
+                "does not declare the cell `sky130_fd_sc_hd__other`",
+            ),
+            ("reason = \"r\"", "reason = \" \"", "needs a reason"),
+        ] {
+            let t = good();
+            with_kit(&t, &KIT.replace(from, to));
+            let errs = run(&t);
+            assert!(errs.iter().any(|m| m.contains(msg)), "{msg}: {errs:?}");
+        }
+    }
+
+    #[test]
+    fn the_kit_list_swaps_the_replaced_files_and_adds_the_cells() {
+        let t = good();
+        with_kit(&t, KIT);
+        let d = t.path().join("designs/demo");
+        let l = load(t.path(), &d).unwrap();
+        let v = &l.file.variant[0];
+        let plain = crate::design::synth_files(&l.dir, v, None).unwrap();
+        assert_eq!(plain, vec!["src/top.sv"]);
+        let kit = crate::design::synth_files(&l.dir, v, Some("sky130")).unwrap();
+        assert_eq!(kit, vec!["kits/sky130/top.sv", "kits/sky130/cells.v"]);
+        assert!(crate::design::synth_files(&l.dir, v, Some("asap7")).is_err());
     }
 
     #[test]
