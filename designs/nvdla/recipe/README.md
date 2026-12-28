@@ -134,3 +134,7 @@ The clock names, ports and periods are the `create_clock` commands of the ASAP7 
 ## Left out
 
 The Yosys flows of the package (`common/`, `variants/<variant>/asap7/yosys.tcl`, `technologies/`, `Makefile`): they are choices of its own flow, not design data.
+
+## Kit cells
+
+`kits/<kit>/` (not part of the package of the PULP platform) holds the files that a kit reads in place of three files of `vlibs/`: `CKLNQD12.v`, `CKLNQD12PO4.v` and `LNQD1PO4.v`. The upstream models write the clock gates as a falling-edge flop and an AND, and the lock-up latch as a falling-edge flop. The kit files have the same modules and ports and instantiate the cell of the open library (`dlclkp`/`sdlclkp`/`dlxtn` for sky130, `ICGx1`/`DLLx1` for ASAP7). The other cells of `vlibs/` (AND, OR, mux, scan and reset flops, synchronisers, tie and sink cells) are plain logic and stay as they are. `rtl-bench elaborate nvdla.top --kit sky130` reads the list with the swap.

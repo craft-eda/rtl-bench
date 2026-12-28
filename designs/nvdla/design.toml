@@ -70,6 +70,62 @@ macros = [
   { module = "RAMPDP_*", model = "src/main/outdir/nv_small_256_full/vmod/rams/model/RAMPDP_128X18_GL_M2_D2.v" },
 ]
 
+# The library cells of a kit in place of three stand-in models of the package. The cells of the
+# foundry library that NVIDIA's own flow instantiates by name (CKLNQD12, CKLNQD12PO4, LNQD1PO4) have a model
+# here that is not the function of the cell: a clock gate written as a falling-edge flop and an AND (the
+# real cell is a latch), and a lock-up latch written as a falling-edge flop. A flow that traces clocks
+# sees no clock gate. The files of `kits/sky130/` have the same modules and ports and instantiate the
+# cell of the open library; `kits/sky130/cells.v` declares those cells without a body.
+[[variant.synth.kit]]
+name = "sky130"
+cells_file = "kits/sky130/cells.v"
+
+[[variant.synth.kit.replace]]
+file = "src/main/outdir/nv_small_256_full/vmod/vlibs/CKLNQD12.v"
+with = "kits/sky130/CKLNQD12.v"
+cells = ["sky130_fd_sc_hd__dlclkp_1"]
+reason = "the model is a falling-edge flop and an AND; the cell is the integrated latch clock gate. The sky130 cell has no test enable, so TE is OR-ed into the enable in front of it (the same function; the one user ties TE to 0)"
+
+[[variant.synth.kit.replace]]
+file = "src/main/outdir/nv_small_256_full/vmod/vlibs/CKLNQD12PO4.v"
+with = "kits/sky130/CKLNQD12PO4.v"
+cells = ["sky130_fd_sc_hd__sdlclkp_1"]
+reason = "the model is a falling-edge flop and an AND; the cell is the integrated latch clock gate with test enable (TE is SCE), used by the 90 RAM wrappers of rams/synth with scan_en as TE"
+
+[[variant.synth.kit.replace]]
+file = "src/main/outdir/nv_small_256_full/vmod/vlibs/LNQD1PO4.v"
+with = "kits/sky130/LNQD1PO4.v"
+cells = ["sky130_fd_sc_hd__dlxtn_1"]
+reason = "the model is a flop on the falling edge of EN; the cell of the library is a latch that is transparent while EN is low (LNQD1: low-transparent, GATE_N = EN)"
+
+# The library cells of a kit in place of three stand-in models of the package. The cells of the
+# foundry library that NVIDIA's own flow instantiates by name (CKLNQD12, CKLNQD12PO4, LNQD1PO4) have a model
+# here that is not the function of the cell: a clock gate written as a falling-edge flop and an AND (the
+# real cell is a latch), and a lock-up latch written as a falling-edge flop. A flow that traces clocks
+# sees no clock gate. The files of `kits/asap7/` have the same modules and ports and instantiate the
+# cell of the open library; `kits/asap7/cells.v` declares those cells without a body.
+[[variant.synth.kit]]
+name = "asap7"
+cells_file = "kits/asap7/cells.v"
+
+[[variant.synth.kit.replace]]
+file = "src/main/outdir/nv_small_256_full/vmod/vlibs/CKLNQD12.v"
+with = "kits/asap7/CKLNQD12.v"
+cells = ["ICGx1_ASAP7_75t_R"]
+reason = "the model is a falling-edge flop and an AND; the cell is the integrated latch clock gate with test enable (TE is SE)"
+
+[[variant.synth.kit.replace]]
+file = "src/main/outdir/nv_small_256_full/vmod/vlibs/CKLNQD12PO4.v"
+with = "kits/asap7/CKLNQD12PO4.v"
+cells = ["ICGx1_ASAP7_75t_R"]
+reason = "the model is a falling-edge flop and an AND; the cell is the integrated latch clock gate with test enable (TE is SE), used by the 90 RAM wrappers of rams/synth"
+
+[[variant.synth.kit.replace]]
+file = "src/main/outdir/nv_small_256_full/vmod/vlibs/LNQD1PO4.v"
+with = "kits/asap7/LNQD1PO4.v"
+cells = ["DLLx1_ASAP7_75t_R"]
+reason = "the model is a flop on the falling edge of EN; the cell of the library is a latch that is transparent while CLK is low (CLK = EN)"
+
 [[variant.clock]]
 name = "clk"
 port = "dla_core_clk"
