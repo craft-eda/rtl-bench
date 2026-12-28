@@ -64,6 +64,28 @@ macros = [
   { module = "tc_sram_blackbox$*", model = "src/support/tc_sram_stubs.sv" },
 ]
 
+# The upstream gated_clk_cell passes the clock ungated; the kit puts the library clock gate in its place.
+[[variant.synth.kit]]
+name = "sky130"
+cells_file = "kits/sky130/cells.v"
+
+[[variant.synth.kit.replace]]
+file = "src/main/vendor/thead_openc910/C910_RTL_FACTORY/gen_rtl/clk/rtl/gated_clk_cell.v"
+with = "kits/sky130/gated_clk_cell.v"
+cells = ["sky130_fd_sc_hd__sdlclkp_1"]
+reason = "the upstream cell computes the enable and the scan enable and passes the clock ungated (assign clk_out = clk_in), so its 610 instances gate nothing; the sky130 clock gate with test enable gets the enable of the upstream expression and the scan enable as SCE"
+
+# The upstream gated_clk_cell passes the clock ungated; the kit puts the library clock gate in its place.
+[[variant.synth.kit]]
+name = "asap7"
+cells_file = "kits/asap7/cells.v"
+
+[[variant.synth.kit.replace]]
+file = "src/main/vendor/thead_openc910/C910_RTL_FACTORY/gen_rtl/clk/rtl/gated_clk_cell.v"
+with = "kits/asap7/gated_clk_cell.v"
+cells = ["ICGx1_ASAP7_75t_R"]
+reason = "the upstream cell computes the enable and the scan enable and passes the clock ungated (assign clk_out = clk_in), so its 610 instances gate nothing; the ASAP7 clock gate gets the enable as ENA and the scan enable as SE"
+
 [[variant.clock]]
 name = "clk"
 port = "clk_i"
