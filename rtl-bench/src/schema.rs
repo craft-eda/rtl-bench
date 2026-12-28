@@ -219,10 +219,6 @@ pub struct KitReplace {
     pub with: String,
     /// Library cells that the file instantiates; the `cells_file` of the kit declares each.
     pub cells: Vec<String>,
-    /// Modules of `macros` that the file defines in this kit: the kit view does not keep them as
-    /// macros (no black box), the replacement is their definition.
-    #[serde(default)]
-    pub replaces_macros: Vec<String>,
     /// Why the stand-in of the upstream file does not do, and how the cell stands for it.
     pub reason: String,
 }

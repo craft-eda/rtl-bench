@@ -102,17 +102,12 @@ macros = [
   { module = "rockettile_icache_tag_array_ext", model = "src/generated/chipyard.harness.TestHarness.REFV256D128RocketConfig.top.mems.v" },
   { module = "rockettile_icache_data_arrays_0_ext", model = "src/generated/chipyard.harness.TestHarness.REFV256D128RocketConfig.top.mems.v" },
   { module = "mem_ext", model = "src/generated/chipyard.harness.TestHarness.REFV256D128RocketConfig.top.mems.v" },
-  # The pad cells of the chip top: models of chipyard's generated files with a pad and an enable, no state. A process
-  # replaces them by its pad cells (extern_modules.sv lists them as external modules).
-  { module = "GenericDigitalInIOCell", model = "src/generated/GenericDigitalInIOCell.v" },
-  { module = "GenericDigitalOutIOCell", model = "src/generated/GenericDigitalOutIOCell.v" },
 ]
 
 # No period and no I/O delays. ChipTop has the clock inputs clock_uncore (the SoC, the core and the vector unit), jtag_TCK and
 # serial_tl_0_clock_in; reset_io is the reset.
-# Pads of the chip, not logic: the model of each is a gate or a tri-state, listed as a macro. In the kit sky130 the GPIO pad
-# of sky130_ef_io stands for it and the module is no longer a macro there. There is no open pad library for asap7: the kit
-# has no row, and the modules stay macros.
+# Pads of the chip: the upstream module of each is a gate or a tri-state. In the kit sky130 the GPIO pad of sky130_ef_io
+# stands for it. There is no open pad library for asap7: the kit has no row and keeps the upstream file.
 [[variant.synth.kit]]
 name = "sky130"
 cells_file = "kits/sky130/cells.v"
@@ -121,15 +116,13 @@ cells_file = "kits/sky130/cells.v"
 file = "src/generated/GenericDigitalInIOCell.v"
 with = "kits/sky130/GenericDigitalInIOCell.v"
 cells = ["sky130_ef_io__gpiov2_pad_wrapped"]
-replaces_macros = ["GenericDigitalInIOCell"]
-reason = "the upstream module is a gate (i = ie ? pad : 0) that the synthesis view keeps as a black box, so the pad is not in the netlist and a clock that comes in through it is not traced; the kit view has the input pad of sky130_ef_io. asap7: no open pad library, no replacement"
+reason = "the upstream module is a gate (i = ie ? pad : 0) so the pad is not in the netlist and a clock that comes in through it is not traced; the kit view has the input pad of sky130_ef_io. asap7: no open pad library, no replacement, the kit view keeps the upstream file"
 
 [[variant.synth.kit.replace]]
 file = "src/generated/GenericDigitalOutIOCell.v"
 with = "kits/sky130/GenericDigitalOutIOCell.v"
 cells = ["sky130_ef_io__gpiov2_pad_wrapped"]
-replaces_macros = ["GenericDigitalOutIOCell"]
-reason = "the upstream module is a tri-state (pad = oe ? o : 1'bz) that the synthesis view keeps as a black box; the kit view has the driving pad of sky130_ef_io. asap7: no open pad library, no replacement"
+reason = "the upstream module is a tri-state (pad = oe ? o : 1'bz) so the pad is not in the netlist; the kit view has the driving pad of sky130_ef_io. asap7: no open pad library, no replacement, the kit view keeps the upstream file"
 
 [[variant.clock]]
 name = "uncore_clk"

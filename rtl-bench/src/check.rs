@@ -234,14 +234,6 @@ pub fn check_design(l: &Loaded) -> Vec<String> {
                         format!("`{}` is in the synthesis list as well", r.with),
                     );
                 }
-                for m in &r.replaces_macros {
-                    if !v.synth.macros.iter().any(|x| &x.module == m) {
-                        e.add(
-                            &format!("{rk}.replaces_macros"),
-                            format!("`{m}` is not a module of `macros`"),
-                        );
-                    }
-                }
                 if let Some(text) = &declared {
                     for c in &r.cells {
                         if !text.contains(&format!("module {c} "))
@@ -1111,11 +1103,6 @@ timeout_s = 60
                 "does not declare the cell `sky130_fd_sc_hd__other`",
             ),
             ("reason = \"r\"", "reason = \" \"", "needs a reason"),
-            (
-                "cells = [",
-                "replaces_macros = [\"nope\"]\ncells = [",
-                "`nope` is not a module of `macros`",
-            ),
         ] {
             let t = good();
             with_kit(&t, &KIT.replace(from, to));
