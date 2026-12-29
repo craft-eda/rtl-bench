@@ -1,0 +1,11 @@
+--- a/rtl/redmule_streamer.sv
++++ b/rtl/redmule_streamer.sv
+@@ -17,7 +17,7 @@ module redmule_streamer
+ #(
+   parameter  int unsigned           DataW        = MaxDataW,
+   parameter  int unsigned           MisalignedAccessSupport = MisalignedAccessSupportDefault,
+-  parameter  int unsigned           FpFormat     = FP16    ,
++  parameter  fpnew_pkg::fp_format_e FpFormat     = FP16    ,
+   parameter  int unsigned           EccChunkSize = 32      ,
+   parameter fpnew_pkg::fmt_logic_t  FpFmtConfig  = 6'b001101,
+   parameter fpnew_pkg::ifmt_logic_t IntFmtConfig = 4'b1000,
