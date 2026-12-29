@@ -1,6 +1,6 @@
 # Recipe of redmule
 
-`src/` is the folder `redmule/` of the benchmark package of the PULP platform (https://github.com/pulp-platform/eda-benchmarks, release v0.1.0, commit `03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2`), file for file, without its flow files (`variants/<variant>/filelist.f`, `yosys-slang.args` and the technology folders). Nothing under `src/` is edited here. The package prepares the sources: it takes the upstream tree at a pinned commit, applies patches, resolves the dependencies and exports the files that the synthesis tops reach.
+`src/` is the folder `redmule/` of the benchmark package of the PULP platform (https://github.com/pulp-platform/eda-benchmarks, release v0.1.0, commit `03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2`), file for file, without its flow files (`variants/<variant>/filelist.f`, `yosys-slang.args` and the technology folders). One file under `src/` is patched here, see [Patches](#patches). The package prepares the sources: it takes the upstream tree at a pinned commit, applies patches, resolves the dependencies and exports the files that the synthesis tops reach.
 
 ## Reproduce
 
@@ -9,7 +9,7 @@ git clone https://github.com/pulp-platform/eda-benchmarks /path/to/eda-benchmark
 git -C /path/to/eda-benchmarks checkout 03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2
 /path/to/eda-benchmarks/setup.sh redmule.default
 # benchmarks/redmule/ is the package folder
-diff -r /path/to/eda-benchmarks/benchmarks/redmule/main designs/redmule/src/main
+diff -r /path/to/eda-benchmarks/benchmarks/redmule/main designs/redmule/src/main   # only rtl/redmule_streamer.sv differs
 ```
 
 `setup.sh` needs network access (submodules, Bender). The dependencies are those of the `Bender.lock` of the package repository.
@@ -43,6 +43,8 @@ The package patches the upstream trees for its flows (`recipe/patches/`, from `p
 - `src/main/rtl/x_buffer/redmule_x_buffer_scm.sv`
 - `src/main/rtl/x_buffer/redmule_x_pad_scm.sv`
 - `src/main/rtl/z_buffer/redmule_z_buffer_scm.sv`
+
+One patch is of this repository, `recipe/patches/main/0002-streamer-fpformat-enum-type.patch`, applied on top of the package. The file that it changes, `src/main/rtl/redmule_streamer.sv`, starts with the line `// Modified by rtl-bench: FpFormat is declared with its enum type.` The streamer declares its parameter `FpFormat` as `int unsigned` and passes it to parameters of the type `fpnew_pkg::fp_format_e` of `redmule_castin` and `redmule_castout`. IEEE 1800-2023 (6.19.3) needs a cast there. slang accepts it only with `--compat=vcs`. No value changes. Upstream has the same line at `bda4b9fa3a0ef9ec84dee7cc4c3078dcd40460ef`; drop the patch once the sources come from a commit that has the fix.
 
 ## Views
 

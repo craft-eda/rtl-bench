@@ -1,3 +1,4 @@
+// Modified by rtl-bench: FpFormat is declared with its enum type.
 // Copyright 2023 ETH Zurich and University of Bologna.
 // Solderpad Hardware License, Version 0.51, see LICENSE for details.
 // SPDX-License-Identifier: SHL-0.51
@@ -17,7 +18,7 @@ module redmule_streamer
 #(
   parameter  int unsigned           DataW        = MaxDataW,
   parameter  int unsigned           MisalignedAccessSupport = MisalignedAccessSupportDefault,
-  parameter  int unsigned           FpFormat     = FP16    ,
+  parameter  fpnew_pkg::fp_format_e FpFormat     = FP16    ,
   parameter  int unsigned           EccChunkSize = 32      ,
   parameter fpnew_pkg::fmt_logic_t  FpFmtConfig  = 6'b001101,
   parameter fpnew_pkg::ifmt_logic_t IntFmtConfig = 4'b1000,
