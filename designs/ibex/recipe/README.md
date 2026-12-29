@@ -1,29 +1,29 @@
 # Recipe of ibex
 
-`src/` is the folder `ibex/` of the benchmark package of the PULP platform (https://github.com/pulp-platform/eda-benchmarks, release v0.1.0, commit `03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2`), file for file, without its flow files (`variants/<variant>/filelist.f`, `yosys-slang.args` and the technology folders). Nothing under `src/` is edited here. The package prepares the sources: it takes the upstream tree at a pinned commit, applies patches, resolves the dependencies and exports the files that the synthesis tops reach.
+`src/` is the folder `ibex/` of the benchmark package of the PULP platform (https://github.com/pulp-platform/eda-benchmarks, release v0.2.3, commit `07721f491c219878db85594037825441c83cbe94`), file for file, without its flow files (`variants/<variant>/filelist.f`, `yosys-slang.args` and the technology folders). Nothing under `src/` is edited here. The package prepares the sources: it takes the upstream tree at a pinned commit, applies patches, resolves the dependencies and exports the files that the synthesis tops reach.
 
 ## Reproduce
 
 ```
 git clone https://github.com/pulp-platform/eda-benchmarks /path/to/eda-benchmarks
-git -C /path/to/eda-benchmarks checkout 03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2
-/path/to/eda-benchmarks/setup.sh ibex.minimal ibex.full
+git -C /path/to/eda-benchmarks checkout 07721f491c219878db85594037825441c83cbe94
+SIMULATION=0 /path/to/eda-benchmarks/setup.sh ibex.full
 # benchmarks/ibex/ is the package folder
 diff -r /path/to/eda-benchmarks/benchmarks/ibex/main designs/ibex/src/main
 ```
 
-`setup.sh` needs network access (submodules, Bender). The dependencies are those of the `Bender.lock` of the package repository.
+`setup.sh` needs network access (submodules, Bender). `SIMULATION=0` leaves out the testbenches and firmware of the package. `setup.sh` takes one variant for each run; `main` is the same for `ibex.minimal`. The dependencies are those of the `Bender.lock` of the package repository.
 
 ## Upstream
 
 | tree in `src/` | repository | commit |
 |---|---|---|
-| `main` | https://github.com/lowRISC/ibex | `c6edaa4060b1a3cd27fda928058db4f0ee3d24bd` |
-| `support`, `variants/<variant>/*.sv`, `constraints/` | https://github.com/pulp-platform/eda-benchmarks | `03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2` |
+| `main` | https://github.com/lowRISC/ibex | `75db7946856ef0b4c83339dfb81ce2d54885e041` |
+| `support`, `variants/<variant>/*.sv`, `constraints/` | https://github.com/pulp-platform/eda-benchmarks | `07721f491c219878db85594037825441c83cbe94` |
 
 ## Patches
 
-The package patches the upstream trees for its flows (`recipe/patches/`, from `patches/ibex/` of the package repository). The files that it changed start with the line `// Modified by pulp-benchmarks: benchmark compatibility changes.`; 2 file(s) under `src/` do:
+The package patches the upstream trees for its flows (`recipe/patches/`, from `patches/ibex/` of the package repository). The files that it changed start with the line `// Modified by the PULP benchmark suite.`; 2 file(s) under `src/` do:
 
 - `src/main/rtl/ibex_compressed_decoder.sv`
 - `src/main/rtl/ibex_controller.sv`

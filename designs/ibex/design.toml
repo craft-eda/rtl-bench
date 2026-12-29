@@ -8,7 +8,7 @@ category = "core"
 # the upstream tree at the commit below as `main/`, its dependencies as `dependencies/`, and the wrappers, stubs and constraints of the package.
 [source]
 repository = "https://github.com/lowRISC/ibex"
-commit = "c6edaa4060b1a3cd27fda928058db4f0ee3d24bd"
+commit = "75db7946856ef0b4c83339dfb81ce2d54885e041"
 mode = "vendored"
 licence = "Apache-2.0"
 licence_files = [
@@ -20,7 +20,7 @@ licence_files = [
 # The package: wrappers (src/variants), stubs (src/support), constraints (constraints/), Slang options and file lists.
 [[source.dependency]]
 repository = "https://github.com/pulp-platform/eda-benchmarks"
-commit = "03d3d0ee9331ac1c54a535b5f8b86738bcb9eca2"
+commit = "07721f491c219878db85594037825441c83cbe94"
 licence = "Apache-2.0"
 licence_files = ["licences/Apache-2.0.txt"]
 
@@ -70,8 +70,7 @@ include_dirs = [
 defines = { TARGET_FLIST = "", TARGET_SYNTHESIS = "", TARGET_TECH_CELLS_GENERIC_EXCLUDE_TC_SRAM = "", SYNTHESIS = "" }
 # The Slang options of the flow of the package for every variant: `common/yosys.tcl` passes the first two; the Yosys plug-in
 # also skips the regions between the translate_off and translate_on comments, which slang does only on request.
-# Upstream assigns icache_tag_alert and icache_data_alert in a generate loop over the cache ways (ibex_top.sv, gen_noscramble_rams); Slang reports it as an error, the Yosys plug-in accepts it.
-slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on", "-Wno-multiple-cont-assigns"]
+slang_flags = ["--compat=vcs", "--allow-use-before-declare", "--translate-off-format=synopsys,translate_off,translate_on", "--translate-off-format=synthesis,translate_off,translate_on", "--translate-off-format=pragma,translate_off,translate_on"]
 
 [[variant.clock]]
 name = "clk"

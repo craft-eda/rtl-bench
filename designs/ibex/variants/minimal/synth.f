@@ -1,3 +1,4 @@
+src/main/vendor/lowrisc_ip/ip/prim/rtl/prim_mubi_pkg.sv
 src/main/vendor/lowrisc_ip/ip/prim/rtl/prim_util_pkg.sv
 src/main/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_pkg.sv
 src/main/vendor/lowrisc_ip/ip/prim/rtl/prim_count_pkg.sv
@@ -15,6 +16,7 @@ src/main/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_28_22_enc.sv
 src/main/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_39_32_dec.sv
 src/main/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_39_32_enc.sv
 src/main/rtl/ibex_pkg.sv
+src/main/rtl/ibex_cheriot_pkg.sv
 src/main/rtl/ibex_alu.sv
 src/main/rtl/ibex_branch_predict.sv
 src/main/rtl/ibex_compressed_decoder.sv
