@@ -136,7 +136,7 @@ port = "clk"
 | `cva6` | [pulp-platform/cva6](https://github.com/pulp-platform/cva6) at `4c02b24fe7c0` | SHL-0.51 AND BSD-3-Clause AND Apache-2.0 AND Apache-2.0 WITH SHL-2.0 AND Apache-2.0 WITH SHL-2.1 | vendored |
 | `cvfpu` | [pulp-platform/cvfpu](https://github.com/pulp-platform/cvfpu) at `841b19b9fc01` | Apache-2.0 AND SHL-0.51 | vendored |
 | `gemmini` | [ucb-bar/chipyard](https://github.com/ucb-bar/chipyard) at `157dd69e49b9` | BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause | vendored |
-| `ibex` | [lowRISC/ibex](https://github.com/lowRISC/ibex) at `c6edaa4060b1` | Apache-2.0 | vendored |
+| `ibex` | [lowRISC/ibex](https://github.com/lowRISC/ibex) at `75db7946856e` | Apache-2.0 | vendored |
 | `ita` | [pulp-platform/ITA](https://github.com/pulp-platform/ITA) at `ba96519becce` | SHL-0.51 AND Apache-2.0 | vendored |
 | `mempool` | [pulp-platform/mempool](https://github.com/pulp-platform/mempool) at `3855df6da189` | Apache-2.0 AND SHL-0.51 | vendored |
 | `microwatt` | [antonblanchard/microwatt](https://github.com/antonblanchard/microwatt) at `f341bed306a9` | CC-BY-4.0 | vendored |
