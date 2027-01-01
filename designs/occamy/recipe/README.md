@@ -1,6 +1,6 @@
 # Recipe of occamy
 
-How `src/`, `variants/`, `sim/` and `licences/` were made. Nothing under `src/` is edited: every file is a copy from the upstream commits below, at a path that names its repository, or an output of upstream's own generator.
+How `src/`, `variants/`, `sim/` and `licences/` were made. Every file under `src/` is a copy from the upstream commits below, at a path that names its repository, or an output of upstream's own generator. One file is patched here, see [Patches](#patches).
 
 Run everything inside `nix develop`:
 
@@ -22,6 +22,10 @@ recipe/build-workloads.sh
 | https://github.com/pulp-platform/snitch_cluster | `da57b043dfe0ba563a55a9d83bf362873c713648` | The revision of `Bender.lock`. `Bender.yml` names the branch `occamy`, which no longer exists upstream; this commit is reachable by hash only. The lock file, not `Bender.yml`, was followed. |
 
 Every other dependency is at the revision of `Bender.lock` (`bender checkout` does not change the lock file; `generate.sh` checks it). Three trees are in `hw/vendor` of Occamy and come with it: `cva6` (pulp-platform/cva6 `6a6b8c656b8bb789d50b9c84cce1b99c74966884`), `axi_tlb` (`82730842f5037fef9754dfd1212c7711289e5439`) and `opentitan_peripherals` (`e38ebcc6dbfe30e03b7548f5acb87a61d0fc17bd`), the revisions of their `*.lock.hjson`. The commits of the 19 repositories of the lock are in `design.toml`.
+
+## Patches
+
+`recipe/patches/occamy/0001-cvxif-result-valid-order.patch` changes one file of the vendored CVA6, `src/occamy/hw/vendor/openhwgroup_cva6/core/cvxif_example/cvxif_example_coprocessor.sv`, which starts with the line `// Modified by rtl-bench: x_result_valid_o is assigned after the data that it reads.` `generate.sh` applies it. An `always_comb` block compares `x_result_o.data[3:0]` for `x_result_valid_o` two statements before it assigns `x_result_o.data`. By IEEE 1800-2023 the comparison reads the value of the run before (10.4.1), and the block does not run again when it changes `data` itself (9.2.2.2.1), so a simulator can keep an old `x_result_valid_o`, while synthesis builds logic that compares the new `data`. The patch moves the line below the assignment of `data`. Drop it once the sources come from a commit that has the fix.
 
 ## Licences
 
