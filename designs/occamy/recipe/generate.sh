@@ -40,6 +40,9 @@ bender checkout
 test "$(git -C "$(bender path snitch_cluster)" rev-parse HEAD)" = "$snitch_commit"
 git diff --quiet Bender.lock   # the lock file is unchanged
 
+# Our patches of the tracked files (recipe/README.md, "Patches").
+for p in "$here"/patches/occamy/*.patch; do git apply "$p"; done
+
 if [ -n "$cfg_override" ]; then
   # our configuration: full.hjson with two values changed; recipe/q2c2.diff is the difference
   cp "$here/q2c2.hjson" "target/sim/$cfg_override"
